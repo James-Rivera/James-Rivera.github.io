@@ -122,163 +122,89 @@ export function initAskOverlay() {
   const overlay = document.querySelector('[data-ask-overlay]');
   if (!button || !overlay || overlay.dataset.wired) return;
   overlay.dataset.wired = 'true';
-  const label = button.querySelector('[data-ask-label]');
-  const dot = button.querySelector('[data-ask-dot]');
-  const wash = overlay.querySelector('[data-ask-wash]');
-  const surface = overlay.querySelector('[data-ask-surface]');
-  const stage = overlay.querySelector('[data-ask-stage]');
+
+  const stage = overlay.querySelector('.ask-stage');
   const list = overlay.querySelector('[data-ask-list]');
   const back = overlay.querySelector('[data-ask-back]');
+  const closeButton = overlay.querySelector('[data-ask-close]');
   const questions = [...overlay.querySelectorAll('[data-ask-question]')];
   const answers = [...overlay.querySelectorAll('[data-ask-answer]')];
-  const lines = [...overlay.querySelectorAll('[data-ask-line]')];
-  let open = false;
-  let currentAnswer = -1;
-  let revealTimer = 0;
-  let washTimer = 0;
-  let previousFocus = null;
-  let previousHtmlOverflow = '';
-  let previousBodyOverflow = '';
-  let portfolioReady = document.documentElement.classList.contains('portfolio-ready');
-  let revealFrame = 0;
-
-  const setPillVisible = (visible) => {
-    button.style.opacity = visible ? '1' : '0';
-    button.style.pointerEvents = visible ? 'auto' : 'none';
-    button.style.transform = visible ? 'none' : 'translateY(10px)';
-    button.tabIndex = visible ? 0 : -1;
-  };
-  const updatePillVisibility = () => {
-    revealFrame = 0;
-    const hero = document.querySelector('.hero');
-    const hasReachedContent = !hero || hero.getBoundingClientRect().bottom <= innerHeight * 0.16;
-    setPillVisible(open || (portfolioReady && hasReachedContent));
-  };
-  const queuePillUpdate = () => {
-    if (!revealFrame) revealFrame = requestAnimationFrame(updatePillVisibility);
-  };
-  addEventListener('scroll', queuePillUpdate, { passive: true });
-  addEventListener('resize', queuePillUpdate, { passive: true });
-  if (!portfolioReady) addEventListener('portfolio:ready', () => {
-    portfolioReady = true;
-    updatePillVisibility();
-  }, { once: true });
-  updatePillVisibility();
-
-  const revealLines = (visible) => {
-    clearTimeout(revealTimer);
-    lines.forEach((element, index) => {
-      element.style.transitionDelay = visible ? `${(0.16 + index * 0.055).toFixed(3)}s` : '0s';
-      element.style.opacity = visible ? '1' : '0';
-      element.style.transform = visible ? 'none' : 'translateY(14px)';
-    });
-    if (visible) revealTimer = window.setTimeout(() => lines.forEach((element) => { element.style.transitionDelay = '0s'; }), 700);
-  };
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let activeQuestion = -1;
+  let previousScroll = 0;
+  let washTimer;
+  let closeTimer;
 
   const showAnswer = (index, moveFocus = true) => {
-    currentAnswer = index;
-    const showingAnswer = index >= 0;
-    answers.forEach((answer, answerIndex) => {
-      const selected = answerIndex === index;
-      answer.style.opacity = selected ? '1' : '0';
-      answer.style.transform = selected ? 'none' : 'translateY(16px)';
-      answer.style.pointerEvents = selected ? 'auto' : 'none';
-    });
-    list.style.opacity = showingAnswer ? '0' : '1';
-    list.style.transform = showingAnswer ? 'translateY(-12px)' : 'none';
-    list.style.pointerEvents = showingAnswer ? 'none' : 'auto';
-    list.inert = showingAnswer;
-    back.style.opacity = showingAnswer ? '1' : '0';
-    back.style.pointerEvents = showingAnswer ? 'auto' : 'none';
-    back.tabIndex = showingAnswer ? 0 : -1;
-    if (moveFocus) requestAnimationFrame(() => (showingAnswer ? back : questions[0])?.focus());
+    const previousQuestion = activeQuestion;
+    activeQuestion = index;
+    list.inert = index >= 0;
+    back.inert = index < 0;
+    answers.forEach((answer, answerIndex) => { answer.inert = answerIndex !== index; });
+
+    if (!moveFocus) return;
+    if (index >= 0) answers[index].querySelector('h3').focus();
+    else questions[Math.max(0, previousQuestion)]?.focus();
   };
 
-  const setOpen = (value) => {
-    open = value;
-    clearTimeout(washTimer);
-    if (value) {
-      previousFocus = document.activeElement;
-      previousHtmlOverflow = document.documentElement.style.overflow;
-      previousBodyOverflow = document.body.style.overflow;
-    }
-    overlay.style.transitionDelay = value ? '0s' : '.72s';
-    overlay.style.opacity = value ? '1' : '0';
-    overlay.style.pointerEvents = value ? 'auto' : 'none';
-    overlay.inert = !value;
-    overlay.setAttribute('aria-hidden', String(!value));
-    button.setAttribute('aria-expanded', String(value));
-    button.setAttribute('aria-label', value ? 'Close questions' : 'Ask me something');
-    label.textContent = value ? 'Close' : 'Ask';
-    dot.style.transform = value ? 'scale(.42)' : 'none';
-    button.style.color = value ? 'var(--fg)' : 'var(--fg-62)';
-    button.style.borderColor = value ? 'var(--accent)' : 'var(--line)';
-    document.documentElement.style.overflow = value ? 'hidden' : previousHtmlOverflow;
-    document.body.style.overflow = value ? 'hidden' : previousBodyOverflow;
+  const setOrigin = () => {
     const rect = button.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
-    const reach = Math.ceil(Math.hypot(Math.max(centerX, innerWidth - centerX), Math.max(centerY, innerHeight - centerY)) + 40);
-    const clip = `circle(${value ? reach : 0}px at ${centerX.toFixed(1)}px ${centerY.toFixed(1)}px)`;
-    wash.style.clipPath = clip;
-    surface.style.clipPath = clip;
-    wash.style.opacity = value ? '1' : '0';
-    wash.style.transitionDelay = value ? '0s' : '.08s';
-    surface.style.transitionDelay = value ? '.1s' : '0s';
-    stage.style.transitionDelay = value ? '.34s,.28s' : '0s,0s';
-    stage.style.opacity = value ? '1' : '0';
-    stage.style.transform = value ? 'none' : 'translateY(12px)';
-    setPillVisible(true);
-    if (value) {
-      washTimer = window.setTimeout(() => {
-        if (open) wash.style.opacity = '0';
-      }, 580);
-      showAnswer(-1, false);
-      revealLines(false);
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (!open) return;
-        revealLines(true);
-        questions[0]?.focus();
-      }));
-    } else {
-      revealLines(false);
-      currentAnswer = -1;
-      window.setTimeout(() => {
-        if (open) return;
-        updatePillVisibility();
-      }, 820);
-      if (previousFocus instanceof HTMLElement) requestAnimationFrame(() => previousFocus.focus());
+    const reach = Math.ceil(Math.hypot(Math.max(centerX, innerWidth - centerX), Math.max(centerY, innerHeight - centerY)));
+    overlay.style.setProperty('--ask-origin', `${centerX}px ${centerY}px`);
+    overlay.style.setProperty('--ask-radius', `${reach + 1}px`);
+  };
+
+  const open = () => {
+    if (overlay.open) return;
+    previousScroll = scrollY;
+    showAnswer(-1, false);
+    setOrigin();
+    overlay.toggleAttribute('data-wash-finished', motion.matches);
+    overlay.showModal();
+    // Resolve the collapsed clip before starting the opening transition.
+    overlay.getBoundingClientRect();
+    overlay.setAttribute('data-expanded', '');
+    if (!motion.matches) {
+      washTimer = window.setTimeout(() => overlay.setAttribute('data-wash-finished', ''), 580);
     }
   };
 
-  button.addEventListener('click', () => setOpen(!open));
+  const close = (immediately = false) => {
+    if (!overlay.open) return;
+    const wasExpanded = overlay.hasAttribute('data-expanded');
+    overlay.removeAttribute('data-expanded');
+    clearTimeout(washTimer);
+    const finish = () => {
+      overlay.close();
+      button.focus({ preventScroll: true });
+      window.scrollTo({ top: previousScroll, behavior: 'instant' });
+    };
+    if (immediately || motion.matches) finish();
+    else if (wasExpanded) closeTimer = window.setTimeout(finish, 740);
+  };
+
+  button.hidden = false;
+  button.addEventListener('click', open);
+  closeButton.addEventListener('click', () => close());
   back.addEventListener('click', () => showAnswer(-1));
-  questions.forEach((question, index) => {
-    const mark = question.querySelector('[data-ask-mark]');
-    const enter = () => { question.style.color = 'var(--fg)'; question.style.transform = 'translateX(5px)'; mark.style.opacity = '1'; };
-    const leave = () => { question.style.color = 'var(--fg-50)'; question.style.transform = 'none'; mark.style.opacity = '0'; };
-    question.addEventListener('click', () => showAnswer(index));
-    question.addEventListener('mouseenter', enter);
-    question.addEventListener('mouseleave', leave);
-    question.addEventListener('focus', enter);
-    question.addEventListener('blur', leave);
+  questions.forEach((question, index) => question.addEventListener('click', () => showAnswer(index)));
+  overlay.querySelector('a[href="#contact"]')?.addEventListener('click', () => close(true));
+  overlay.addEventListener('click', (event) => {
+    if (event.target === stage) close();
   });
-  overlay.addEventListener('click', (event) => { if (event.target === overlay || event.target === stage) setOpen(false); });
-  addEventListener('keydown', (event) => {
-    if (!open) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      if (currentAnswer >= 0) showAnswer(-1); else setOpen(false);
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const focusable = [button, ...overlay.querySelectorAll('button')].filter((element) => getComputedStyle(element).pointerEvents !== 'none');
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  overlay.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    if (activeQuestion >= 0 && overlay.hasAttribute('data-expanded')) showAnswer(-1);
+    else close();
   });
+  overlay.addEventListener('close', () => {
+    clearTimeout(closeTimer);
+    clearTimeout(washTimer);
+    overlay.removeAttribute('data-expanded');
+  });
+  addEventListener('resize', () => { if (overlay.open) setOrigin(); }, { passive: true });
 }
 
 export function initSwaps() {

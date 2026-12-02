@@ -1,0 +1,146 @@
+<div class="liquid-blue-background" aria-hidden="true">
+  <div class="hero-preview-liquid-field" data-liquid-field>
+    <div class="hero-preview-glow hero-preview-glow--primary"></div>
+    <div class="hero-preview-glow hero-preview-glow--secondary"></div>
+  </div>
+</div>
+<script is:inline>
+  (() => {
+    const hero = document.currentScript.closest('.hero-editorial');
+    const glows = [...hero.querySelectorAll('.hero-preview-glow')];
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    let lastUpdate = -Infinity;
+    let pointer;
+
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      pointer = undefined;
+      glows.forEach(glow => glow.style.removeProperty('--liquid-hover'));
+    };
+
+    const reactToHover = (now) => {
+      if (hero.hasAttribute('data-reel-offscreen')) {
+        reset();
+        return;
+      }
+      if (now - lastUpdate >= 32) {
+        lastUpdate = now;
+        // Measure the drifting layers. Only their inner gradients respond to hover.
+        const strengths = glows.map(glow => {
+          const { left, top, width, height } = glow.getBoundingClientRect();
+          const x = (pointer.x - left - width / 2) / (width * .43);
+          const y = (pointer.y - top - height / 2) / (height * .43);
+          return Math.max(0, 1 - Math.hypot(x, y)) ** 1.5;
+        });
+        glows.forEach((glow, i) => glow.style.setProperty('--liquid-hover', strengths[i].toFixed(3)));
+      }
+      frame = requestAnimationFrame(reactToHover);
+    };
+
+    new IntersectionObserver(([entry]) => {
+      hero.toggleAttribute('data-reel-offscreen', !entry.isIntersecting);
+    }).observe(hero);
+
+    hero.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch' || reducedMotion.matches || hero.hasAttribute('data-intro-loading')) return;
+      pointer = { x: event.clientX, y: event.clientY };
+      if (!frame) frame = requestAnimationFrame(reactToHover);
+    }, { passive: true });
+    hero.addEventListener('pointerleave', reset);
+    hero.addEventListener('pointercancel', reset);
+    reducedMotion.addEventListener('change', reset);
+  })();
+</script>
+
+<style is:inline>
+  .hero-editorial:not([data-liquid-intro]) .water-canvas { visibility: hidden; }
+  .liquid-blue-background {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --glow-blue: rgb(28 94 235 / .62);
+    --glow-cyan: rgb(26 152 216 / .42);
+    --grid-line: rgb(143 176 228 / .21);
+    opacity: var(--handoff-glow, 1);
+  }
+  .hero-editorial[data-liquid-intro] .water-canvas {
+    z-index: 1;
+    opacity: calc(.58 * (1 - var(--liquid-intro, 0)));
+  }
+  .hero-editorial[data-liquid-intro] .hero-preview-liquid-field {
+    opacity: clamp(0, (var(--liquid-intro, 0) - .14) * 1.25, 1);
+    translate: 0 calc((1 - var(--liquid-intro, 0)) * 14%);
+  }
+  .hero-editorial[data-liquid-intro] .liquid-blue-background::after {
+    opacity: clamp(0, (var(--liquid-intro, 0) - .4) * 1.67, 1);
+  }
+  .hero-editorial[data-liquid-intro] .hero-frame {
+    visibility: visible;
+    opacity: clamp(0, (var(--liquid-intro, 0) - .58) * 2.4, 1);
+    translate: 0 calc((1 - var(--liquid-intro, 0)) * 20px);
+  }
+  .hero-editorial .hero-intro[data-variant="liquid"] {
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    transition: none;
+    opacity: clamp(0, (1 - var(--liquid-intro, 1)) * 1.8, 1);
+  }
+  [data-theme="light"] .liquid-blue-background {
+    --glow-blue: rgb(93 150 245 / .47);
+    --glow-cyan: rgb(79 176 215 / .36);
+    --grid-line: rgb(57 103 177 / .21);
+  }
+  .hero-preview-liquid-field {
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(180deg, transparent 5%, rgb(0 0 0 / .48) 30%, #000 59% 85%, transparent);
+  }
+  .hero-preview-glow { position: absolute; }
+  .hero-preview-glow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse closest-side, var(--glow), transparent);
+  }
+  .hero-preview-glow--primary {
+    --glow: var(--glow-blue);
+    inset: 34% 0 -9% 15%;
+  }
+  .hero-preview-glow--secondary {
+    --glow: var(--glow-cyan);
+    inset: 42% 30% -4% -7%;
+  }
+  .liquid-blue-background::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: clamp(32px, 4.2vw, 64px) clamp(32px, 4.2vw, 64px);
+    mask-image: radial-gradient(ellipse 68% 58% at 54% 64%, #000 5%, transparent 91%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-preview-glow::before {
+      transform: scale(calc(1 + .21 * var(--liquid-hover, 0)), calc(1 + .15 * var(--liquid-hover, 0)));
+      filter: brightness(calc(1 + .32 * var(--liquid-hover, 0)));
+      transition: transform .28s ease-out, filter .28s ease-out;
+    }
+    .hero-preview-glow--primary { animation: preview-blue-drift 15s ease-in-out infinite; }
+    .hero-preview-glow--secondary { animation: preview-cyan-drift 19s ease-in-out infinite; }
+    .hero-editorial:is([data-intro-loading], [data-reel-offscreen]) .hero-preview-glow {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes preview-blue-drift {
+    0%, 100% { transform: translate(1%, 6%) scale(1.05, .89) rotate(-6deg); }
+    34% { transform: translate(-27%, -54%) scale(.82, 1.2) rotate(12deg); }
+    68% { transform: translate(17%, -6%) scale(.88, 1.04) rotate(-15deg); }
+  }
+  @keyframes preview-cyan-drift {
+    0%, 100% { transform: translate(-9%, -4%) scale(.97, 1.1) rotate(12deg); }
+    36% { transform: translate(43%, 13%) scale(.89, .88) rotate(-10deg); }
+    71% { transform: translate(24%, -62%) scale(1.08, 1.15) rotate(-18deg); }
+  }
+</style>

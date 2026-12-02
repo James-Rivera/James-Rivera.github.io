@@ -1,0 +1,172 @@
+---
+import ProjectEvidence from './ProjectEvidence.astro';
+import { selectedWork, versions } from '../data/portfolio.js';
+import '../styles/featured-showcase.css';
+
+const [research, hackathon] = versions;
+const featuredProjects = [
+  {
+    key: research.key,
+    title: 'KONEKTADO — Research',
+    description: research.summary,
+    result: 'Original capstone · Sto. Tomas',
+    href: research.path,
+  },
+  {
+    key: hackathon.key,
+    title: 'KONEKTADO — Hackathon',
+    description: 'We forked the capstone, adding AI to turn a Taglish request into nearby provider recommendations.',
+    result: hackathon.award,
+    href: hackathon.destination,
+  },
+  ...selectedWork.filter(project => ['photodesk', 'flowpress'].includes(project.slug)).map(project => ({
+    key: project.slug,
+    title: project.title,
+    description: project.slug === 'flowpress'
+      ? 'Customers scan a QR code and send files straight to customer folders on the shop PC.'
+      : project.summary,
+    result: project.proof,
+    href: `/work/${project.slug}/`,
+    project,
+  })),
+];
+---
+
+<section class="featured-showcase" id="konektado" aria-labelledby="featured-projects-title" tabindex="-1">
+  <header class="section-heading featured-intro">
+    <h2 id="featured-projects-title">(01) — Featured projects</h2>
+  </header>
+
+  <div class="featured-track" data-featured-track>
+    <div class="featured-deck" data-featured-deck aria-label="Featured project previews">
+      {featuredProjects.map(entry => {
+        const external = entry.key === 'hackathon';
+        return (
+          <article class:list={['featured-chapter', `featured-chapter--${entry.key}`]} aria-labelledby={`featured-${entry.key}-title`}>
+            <div class="featured-stage">
+              <div class="featured-copy">
+                <h3 id={`featured-${entry.key}-title`}>{entry.title}</h3>
+                <p class="featured-description">{entry.description}</p>
+                <p class="editorial-label featured-result">{entry.result}</p>
+                <div class="featured-links">
+                  <a href={entry.href} class="editorial-link" aria-label={external ? 'Visit konektado.app' : `Read case study for ${entry.title}`}>
+                    {external ? 'Visit konektado.app ↗' : 'Read case study ↗'}
+                  </a>
+                </div>
+              </div>
+              <a
+                href={entry.href}
+                class="featured-preview"
+                aria-label={external ? 'Open the KONEKTADO Hackathon showcase' : `View case study for ${entry.title}`}
+              >
+                <div class:list={['featured-visual', `featured-visual--${entry.key}`]}>
+                  {entry.key === 'research' ? (
+                    <img src="/images/featured-konektado-onboarding.webp" alt="KONEKTADO Research onboarding on a phone, with choices to find work or hire someone." width="1920" height="1440" loading="lazy" decoding="async" />
+                  ) : entry.key === 'hackathon' ? (
+                    <div class="hackathon-device-pair">
+                      {[
+                        { screen: 'review', label: 'The Hackathon prototype reviews a Taglish aircon repair request before matching.' },
+                        { screen: 'shortlist', label: 'The Hackathon prototype lists technicians matched to that request.' }
+                      ].map(({ screen, label }) => (
+                        <div class:list={['hackathon-device', `hackathon-device--${screen}`]}>
+                          <div class="hackathon-device-screen">
+                            <img src={`/images/konektado-story/${screen}.png`} alt={label} width="1080" height="2094" loading="lazy" decoding="async" />
+                          </div>
+                          <img class="hackathon-device-frame" src="/images/konektado-story/iphone-16-pro.png" alt="" width="450" height="920" loading="lazy" decoding="async" />
+                        </div>
+                      ))}
+                    </div>
+                  ) : 'project' in entry && <ProjectEvidence project={entry.project} />}
+                </div>
+              </a>
+            </div>
+          </article>
+        );
+      })}
+      <nav class="featured-scroll-controls" data-featured-controls aria-label="Featured project navigation" hidden>
+        <button type="button" data-featured-previous aria-label="Previous featured project">↑</button>
+        <span data-featured-position aria-hidden="true"></span>
+        <button type="button" data-featured-next aria-label="Next featured project">↓</button>
+      </nav>
+    </div>
+  </div>
+
+  <div class="featured-footer">
+    <a class="editorial-link" href="/work/">View all projects ↗</a>
+  </div>
+</section>
+
+<script>
+  const track = document.querySelector<HTMLElement>('[data-featured-track]');
+  const deck = track?.querySelector<HTMLElement>('[data-featured-deck]');
+  const controls = deck?.querySelector<HTMLElement>('[data-featured-controls]');
+  const previous = controls?.querySelector<HTMLButtonElement>('[data-featured-previous]');
+  const next = controls?.querySelector<HTMLButtonElement>('[data-featured-next]');
+  const position = controls?.querySelector<HTMLElement>('[data-featured-position]');
+  const chapters = [...(deck?.querySelectorAll<HTMLElement>('.featured-chapter') ?? [])];
+
+  if (track && deck && controls && previous && next && position && chapters.length > 1) {
+    const enhanced = matchMedia('(min-width: 900px) and (min-height: 540px) and (prefers-reduced-motion: no-preference)');
+    let active = -1;
+    let step = 0;
+    let frame = 0;
+
+    const select = (index: number) => {
+      if (active === index) return;
+      const keepFocus = chapters[active]?.contains(document.activeElement);
+      active = index;
+      chapters.forEach((chapter, i) => {
+        chapter.toggleAttribute('data-active', i === index);
+        chapter.inert = i !== index;
+      });
+      position.textContent = `${index + 1} / ${chapters.length}`;
+      previous.setAttribute('aria-disabled', String(index === 0));
+      next.setAttribute('aria-disabled', String(index === chapters.length - 1));
+      if (keepFocus) chapters[index].querySelector<HTMLElement>('.featured-links a')?.focus({ preventScroll: true });
+    };
+
+    const update = () => {
+      frame = 0;
+      if (!track.hasAttribute('data-scroll-enhanced')) return;
+      const progress = -track.getBoundingClientRect().top / step;
+      select(Math.min(chapters.length - 1, Math.max(0, Math.round(progress))));
+    };
+    const queueUpdate = () => {
+      if (!frame && track.hasAttribute('data-scroll-enhanced')) frame = requestAnimationFrame(update);
+    };
+
+    const sync = () => {
+      track.toggleAttribute('data-scroll-enhanced', enhanced.matches);
+      if (enhanced.matches && deck.offsetHeight <= innerHeight + 2) {
+        step = Math.round(deck.offsetHeight * 0.62);
+        track.style.setProperty('--featured-scroll-distance', `${step * (chapters.length - 1)}px`);
+        controls.hidden = false;
+        update();
+      } else {
+        track.removeAttribute('data-scroll-enhanced');
+        track.style.removeProperty('--featured-scroll-distance');
+        controls.hidden = true;
+        active = -1;
+        chapters.forEach(chapter => {
+          chapter.removeAttribute('data-active');
+          chapter.inert = false;
+        });
+      }
+    };
+
+    const move = (direction: number) => {
+      const index = active + direction;
+      if (index < 0 || index >= chapters.length) return;
+      const top = scrollY + track.getBoundingClientRect().top + step * index;
+      window.scrollTo({ top, behavior: 'smooth' });
+    };
+
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    addEventListener('scroll', queueUpdate, { passive: true });
+    addEventListener('resize', sync, { passive: true });
+    enhanced.addEventListener('change', sync);
+    new ResizeObserver(sync).observe(deck);
+    sync();
+  }
+</script>

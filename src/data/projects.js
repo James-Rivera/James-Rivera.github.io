@@ -48,7 +48,7 @@ export const projects = [
     year: "2026",
     status: "Application Developer · used at CJNET",
     summary: "An internal Next.js application adopted at CJNET to prepare customer photos, arrange exact-size A4 layouts and generate print-ready PDFs.",
-    context: "CJNET previously arranged ID photos manually in Photoshop. Staff needed a repeatable path from a customer portrait to correctly sized sheets without rebuilding the layout for every order.",
+    context: "CJNET previously arranged ID photo sheets by hand. Staff needed a repeatable path from a customer portrait to correctly sized sheets without rebuilding the layout for every order.",
     contribution: "My application development work connects photo preparation, crop controls, layout presets, PDF output and a private customer library to the shop’s printing workflow.",
     outcome: "Adopted at CJNET for photo preparation and print layouts. The project demonstrates browser image processing, deterministic layout calculations and integration with staff authentication and private storage.",
     stack: ["Next.js","React","TypeScript","Supabase","Canvas","pdf-lib"],

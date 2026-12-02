@@ -1,0 +1,30 @@
+---
+interface Props {
+  project: {
+    slug: string;
+    image?: string;
+    imageAlt?: string;
+    diagram?: string[][];
+  };
+}
+const { project } = Astro.props;
+---
+
+{project.slug === 'photodesk' && project.image ? (
+  <div class="photo-evidence">
+    <figure><img src={project.image} alt={project.imageAlt} loading="lazy" decoding="async" /><figcaption>CJNET Normal preset · PhotoDesk editor</figcaption></figure>
+    <figure><img src="/images/photodesk-a4.webp" alt="A4 output with four 2 by 2 inch photos and six 1 by 1 inch photos" loading="lazy" decoding="async" /><figcaption>A4 output · sample portrait</figcaption></figure>
+  </div>
+) : project.image ? (
+  <figure class="app-image">
+    <img src={project.image} alt={project.imageAlt || project.slug} loading="lazy" decoding="async" />
+    <figcaption>{project.slug === 'solesource' ? 'SoleSource storefront' : project.slug}</figcaption>
+  </figure>
+) : project.diagram && (
+  <figure class="workflow-visual">
+    <figcaption>Workflow diagram</figcaption>
+    <ol>
+      {project.diagram.map(([label, detail]) => <li><strong>{label}</strong><span>{detail}</span></li>)}
+    </ol>
+  </figure>
+)}

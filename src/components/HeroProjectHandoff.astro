@@ -1,0 +1,122 @@
+<div class="hero-project-handoff" aria-hidden="true" hidden>
+  <img alt="" decoding="async" fetchpriority="low" />
+</div>
+
+<script is:inline>
+  (() => {
+    const frame = document.currentScript.previousElementSibling;
+    const artwork = frame.querySelector('img');
+    const hero = document.querySelector('.hero-editorial');
+    const reel = hero.querySelector('.hero-reel');
+    const featured = document.getElementById('konektado');
+    const track = featured.querySelector('[data-featured-track]');
+    const preview = featured.querySelector('.featured-visual--research');
+    const research = preview.querySelector('img');
+    const root = document.documentElement;
+    const motion = matchMedia('(min-width: 900px) and (min-height: 540px) and (prefers-reduced-motion: no-preference)');
+    const clamp = value => Math.max(0, Math.min(1, value));
+    const mix = (start, end, value) => start + (end - start) * value;
+    const ease = value => value * value * (3 - 2 * value);
+    // The headline still is a 480 × 270 crop of the same onboarding photograph.
+    const reelCrop = { width: 480, centerX: 966, centerY: 414 };
+    let requested = 0;
+
+    const release = () => {
+      if (frame.hidden) return;
+      frame.hidden = true;
+      root.removeAttribute('data-hero-handoff');
+      root.style.removeProperty('--handoff-progress');
+      hero.style.removeProperty('--handoff-glow');
+    };
+
+    const update = () => {
+      requested = 0;
+      const available = motion.matches && track.hasAttribute('data-scroll-enhanced')
+        && !hero.hasAttribute('data-intro-loading') && (!location.hash || location.hash === '#top')
+        && !featured.contains(document.activeElement);
+      const trackTop = track.getBoundingClientRect().top;
+      if (!available || trackTop <= 0 || trackTop > innerHeight * 1.25) {
+        hero.removeAttribute('data-reel-research');
+        release();
+        return;
+      }
+
+      if (!artwork.hasAttribute('src')) artwork.src = research.currentSrc || research.src;
+      const source = reel.getBoundingClientRect();
+      const start = source.top - innerHeight * .31;
+      hero.toggleAttribute('data-reel-research', start < innerHeight * .13);
+      if (start >= 0 || !artwork.naturalWidth) {
+        release();
+        return;
+      }
+
+      const destination = preview.getBoundingClientRect();
+      const progress = clamp(-start / (trackTop - start));
+      const travel = ease(progress);
+      const size = ease(clamp(progress * 1.09));
+      const width = mix(source.width, destination.width, size);
+      const height = mix(source.height, destination.height, size);
+      const x = mix(source.left, destination.left, travel);
+      const y = mix(innerHeight * .31, destination.top - trackTop, travel) + Math.sin(Math.PI * travel) * innerHeight * .045;
+
+      // Interpolate the crop separately from the frame so the phone never stretches.
+      const endScale = Math.max(destination.width / artwork.naturalWidth, destination.height / artwork.naturalHeight);
+      const cropWidth = mix(reelCrop.width, destination.width / endScale, travel);
+      const scale = width / cropWidth;
+      const centerX = mix(reelCrop.centerX, artwork.naturalWidth / 2, travel);
+      const centerY = mix(reelCrop.centerY, artwork.naturalHeight / 2, travel);
+      frame.style.width = `${width}px`;
+      frame.style.height = `${height}px`;
+      frame.style.transform = `translate3d(${x}px,${y}px,0)`;
+      artwork.style.transform = `translate3d(${width / 2 - centerX * scale}px,${height / 2 - centerY * scale}px,0) scale(${scale})`;
+      hero.style.setProperty('--handoff-glow', String(1 - ease(clamp(progress * 1.45))));
+      root.style.setProperty('--handoff-progress', String(progress));
+      root.setAttribute('data-hero-handoff', '');
+      frame.hidden = false;
+    };
+
+    const queue = () => { if (!requested) requested = requestAnimationFrame(update); };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue, { passive: true });
+    addEventListener('hashchange', queue);
+    addEventListener('pageshow', queue);
+    motion.addEventListener('change', queue);
+    featured.addEventListener('focusin', queue);
+    artwork.addEventListener('load', queue);
+    new ResizeObserver(queue).observe(track);
+    queue();
+  })();
+</script>
+
+<style is:inline>
+  .hero-project-handoff {
+    position: fixed;
+    z-index: 9;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #dedede;
+  }
+  .hero-project-handoff img {
+    position: absolute;
+    inset: 0 auto auto 0;
+    max-width: none;
+    width: 1920px;
+    height: auto;
+    transform-origin: top left;
+  }
+  .hero-editorial[data-reel-research] .hero-reel img { animation: none; opacity: 0; }
+  .hero-editorial[data-reel-research] .hero-reel img:first-child { opacity: 1; }
+  html[data-hero-handoff] .hero-editorial .hero-reel { visibility: hidden; }
+  html[data-hero-handoff] .hero-editorial .hero-body:not(:has(:focus-visible)) {
+    opacity: clamp(0, 1 - var(--handoff-progress, 0) * 2.5, 1);
+  }
+  html[data-hero-handoff] .featured-visual--research { background: transparent; }
+  html[data-hero-handoff] .featured-visual--research > img { opacity: 0; }
+  html[data-hero-handoff] .featured-chapter--research .featured-copy {
+    --handoff-copy: clamp(0, (var(--handoff-progress, 0) - .53) * 2.85, 1);
+    opacity: var(--handoff-copy);
+    translate: 0 calc((1 - var(--handoff-copy)) * 22px);
+  }
+</style>

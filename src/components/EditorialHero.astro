@@ -1,0 +1,241 @@
+---
+import LiquidBlueHero from './LiquidBlueHero.astro';
+import VisitorPresence from './VisitorPresence.astro';
+---
+
+<section class="hero hero-editorial" data-screen-label="Hero" id="top">
+  <canvas data-avera-wave class="water-canvas" aria-hidden="true"></canvas>
+  <LiquidBlueHero />
+  <div class="loader hero-intro" data-hero-intro data-variant="liquid" hidden aria-hidden="true">
+    <div>
+      <span class="mono-brand"><img src="/images/Logo Cleaned - White.png" alt="" data-logo /> AVERA</span>
+    </div>
+  </div>
+  <script is:inline define:vars={{ allowReplay: import.meta.env.DEV }}>
+    (() => {
+      const hero = document.currentScript.closest('.hero-editorial');
+      const intro = hero.querySelector('[data-hero-intro]');
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const navigation = performance.getEntriesByType('navigation')[0];
+      if (motion.matches || location.hash || navigation?.type === 'back_forward') return;
+
+      const replay = allowReplay && new URLSearchParams(location.search).get('intro') === 'replay';
+      const introKey = 'avera-portfolio-intro:liquid-blue';
+      try {
+        if (!replay && sessionStorage.getItem(introKey)) return;
+        sessionStorage.setItem(introKey, '1');
+      } catch {}
+
+      const started = performance.now();
+      const duration = 650;
+      let frame;
+      hero.setAttribute('data-liquid-intro', '');
+      intro.hidden = false;
+      hero.setAttribute('data-intro-loading', '');
+
+      const skip = (event) => {
+        if (event.key === 'Tab' || event.key === 'Escape') finish();
+      };
+      const finish = () => {
+        cancelAnimationFrame(frame);
+        clearTimeout(fallback);
+        window.removeEventListener('keydown', skip);
+        hero.removeAttribute('data-intro-loading');
+        hero.removeAttribute('data-liquid-intro');
+        hero.style.removeProperty('--liquid-intro');
+        delete hero.dataset.introProgress;
+        window.setTimeout(() => { intro.hidden = true; }, 220);
+      };
+      const tick = (now) => {
+        const progress = Math.min(1, (now - started) / duration);
+        const eased = progress * progress * (3 - 2 * progress);
+        hero.dataset.introProgress = String(eased);
+        hero.style.setProperty('--liquid-intro', eased);
+        if (progress < 1 && !motion.matches) frame = requestAnimationFrame(tick);
+        else finish();
+      };
+      const fallback = window.setTimeout(finish, duration + 250);
+      window.addEventListener('keydown', skip);
+      frame = requestAnimationFrame(tick);
+    })();
+  </script>
+  <div class="hero-frame">
+    <nav class="hero-nav" aria-label="Primary navigation">
+      <a class="mono-brand" href="#top" aria-label="James Carlo Rivera — home"><img src="/images/Logo Cleaned - White.png" alt="" data-logo /><span>James Carlo Rivera</span></a>
+      <span class="site-nav-links"><a href="/work/">Work</a><a href="/gallery/">Gallery</a><a href="#contact">Contact</a></span>
+      <button class="nav-theme-toggle" type="button" data-theme-toggle><i aria-hidden="true"></i><b data-theme-label>Light mode</b></button>
+    </nav>
+    <div class="hero-body">
+      <div class="hero-title hero-primary">
+        <p class="eyebrow">James Carlo Rivera</p>
+        <h1 class="hero-role" aria-label="I build web and mobile apps.">
+          <span class="hero-phrase">I build web</span>{' '}
+          <span class="hero-and">and</span>
+          <span class="hero-reel" aria-hidden="true">
+            <img src="/images/hero-konektado-onboarding.webp" alt="" width="480" height="270" fetchpriority="high" />
+            <img src="/images/hero-photodesk-a4.webp" alt="" width="480" height="270" />
+            <img src="/images/hero-konektado-request.webp" alt="" width="480" height="270" />
+          </span>{' '}<span class="hero-end">mobile apps.</span>
+        </h1>
+      </div>
+      <p class="hero-lead hero-internship-status">Currently seeking software engineering internships</p>
+      <div class="hero-links">
+        <a href="#konektado" class="hero-project-cta">
+          See them in action
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" /></svg>
+        </a>
+      </div>
+      <nav class="hero-profile-links" aria-label="Resume and social profiles">
+        <a href="https://www.instagram.com/_riveracsrlo/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/james-carlo-rivera-220126268/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4.75" cy="4.75" r="2" /><path d="M3 8h3.5v13H3zm6.5 0H13v1.8c.8-1.25 2.06-2.1 3.9-2.1 3.15 0 4.1 2.18 4.1 5.1V21h-3.6v-7.25c0-1.61-.41-2.83-1.9-2.83-1.56 0-2.4 1.17-2.4 2.83V21H9.5z" /></svg>
+        </a>
+        <a href="mailto:jamescarlorivera52@gmail.com?subject=Resume%20request" aria-label="Request résumé by email" title="Request résumé by email">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Z" /><path d="M14 3v5h5M9 12h6m-6 4h6" /></svg>
+        </a>
+      </nav>
+    </div>
+    <div class="hero-meta-bar">
+      <p class="hero-site-note">Based in Batangas, Philippines</p>
+      <VisitorPresence />
+    </div>
+  </div>
+</section>
+
+<script>
+  function renderWave() {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-avera-wave]');
+    const hero = canvas?.closest<HTMLElement>('.hero-editorial');
+    if (!canvas || !hero?.hasAttribute('data-liquid-intro')) return;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    let frame = 0;
+    let width = 1;
+    let height = 1;
+    let dpr = 1;
+    const start = performance.now();
+    let last = 0;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const draw = (now: number) => {
+      if (!hero.hasAttribute('data-liquid-intro')) return;
+      frame = requestAnimationFrame(draw);
+      if (now - last < 30) return;
+      last = now;
+
+      const dark = document.documentElement.dataset.theme !== 'light';
+      const sky = dark ? '#0A0D12' : '#F7F6F3';
+      const top = dark ? '#18232F' : '#DCE4EC';
+      const deep = dark ? '#05070B' : '#9FAEBE';
+      const line = dark ? '239,236,228' : '20,22,26';
+      const t = (now - start) / 6700;
+      const introProgress = Number(hero.dataset.introProgress ?? (hero.hasAttribute('data-intro-loading') ? 0 : 1));
+      const base = height * (0.75 + (1 - introProgress) * 0.24);
+      const amp = height * 0.042;
+      const k = Math.PI * 2 / (width / 1.25);
+
+      const surface = (x: number, phase = t) => {
+        return base
+          + amp * Math.sin(k * x - phase * 0.72)
+          + amp * 0.46 * Math.sin(k * 1.9 * x - phase * 1.12 + 1.3)
+          + amp * 0.3 * Math.sin(k * 0.55 * x - phase * 0.4 + 0.7);
+      };
+
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      context.fillStyle = sky;
+      context.fillRect(0, 0, width, height);
+
+      context.beginPath();
+      context.moveTo(0, surface(0));
+      for (let x = 6; x <= width; x += 6) context.lineTo(x, surface(x));
+      context.lineTo(width, height);
+      context.lineTo(0, height);
+      context.closePath();
+      const gradient = context.createLinearGradient(0, base - amp * 1.8, 0, height);
+      gradient.addColorStop(0, top);
+      gradient.addColorStop(1, deep);
+      context.fillStyle = gradient;
+      context.fill();
+
+      context.save();
+      context.clip();
+      for (let index = 1; index <= 26; index += 1) {
+        const factor = index / 26;
+        const offset = Math.pow(factor, 1.5) * height * 0.6;
+        const lag = t - factor * 2.6;
+        const alpha = 0.34 * Math.exp(-factor * 2.1) + 0.012;
+        context.beginPath();
+        for (let x = 0; x <= width; x += 7) {
+          const y = surface(x, lag) * (1 - factor * 0.55) + base * (factor * 0.55) + offset;
+          if (x === 0) context.moveTo(x, y); else context.lineTo(x, y);
+        }
+        context.lineWidth = index < 4 ? 1 : 0.7;
+        context.strokeStyle = index % 9 === 3 ? `rgba(31,95,239,${alpha})` : `rgba(${line},${alpha})`;
+        context.stroke();
+      }
+
+      for (let row = 0; row < 17; row += 1) {
+        for (let column = 0; column < 70; column += 1) {
+          const x = (column / 69) * width + Math.sin(row * 9.7 + column) * 3;
+          const depth = Math.pow((row + 1) / 17, 1.7) * height * 0.58;
+          const decay = Math.exp(-k * depth * 1.05);
+          if (decay < 0.06) continue;
+          const y = surface(x, t) + depth + amp * decay * 0.7 * Math.sin(k * x - t);
+          context.beginPath();
+          context.arc(x, y, 0.45 + decay, 0, Math.PI * 2);
+          context.fillStyle = `rgba(${line},${0.3 * decay})`;
+          context.fill();
+        }
+      }
+      context.restore();
+
+      context.beginPath();
+      for (let x = 0; x <= width; x += 5) {
+        const y = surface(x);
+        if (x === 0) context.moveTo(x, y); else context.lineTo(x, y);
+      }
+      context.lineWidth = 1.15;
+      context.strokeStyle = `rgba(${line},${dark ? 0.5 : 0.42})`;
+      context.stroke();
+      const bloom = Math.sin(Math.PI * introProgress);
+      context.save();
+      context.strokeStyle = `rgba(64,145,255,${0.8 * bloom})`;
+      context.shadowColor = '#397cf4';
+      context.shadowBlur = 26 * bloom;
+      context.lineWidth = 2;
+      context.stroke();
+      context.restore();
+
+      const fade = context.createLinearGradient(0, height * 0.76, 0, height);
+      fade.addColorStop(0, dark ? 'rgba(10,13,18,0)' : 'rgba(247,246,243,0)');
+      fade.addColorStop(0.72, dark ? 'rgba(10,13,18,.94)' : 'rgba(247,246,243,.94)');
+      fade.addColorStop(1, sky);
+      context.fillStyle = fade;
+      context.fillRect(0, height * 0.72, width, height * 0.28);
+    };
+
+    const resizeObserver = new ResizeObserver(resize);
+    const openingObserver = new MutationObserver(() => {
+      if (hero.hasAttribute('data-liquid-intro')) return;
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      openingObserver.disconnect();
+    });
+    resizeObserver.observe(canvas);
+    openingObserver.observe(hero, { attributes: true, attributeFilter: ['data-liquid-intro'] });
+    resize();
+    draw(performance.now());
+  }
+  renderWave();
+</script>

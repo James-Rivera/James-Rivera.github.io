@@ -3,9 +3,20 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import WorkIndex from '../../components/WorkIndex.jsx';
 import SiteNav from '../../components/SiteNav.astro';
 import { projects } from '../../data/projects.js';
+import { versions, selectedWork } from '../../data/portfolio.js';
 import '../../styles/work-index.css';
 
-const workProjects = projects.map((project, index) => {
+const [, hackathon] = versions;
+const workProjects = projects.flatMap(project => project.slug === 'konektado'
+  ? [project, ...versions.map(version => ({
+      ...project, slug: `konektado/${version.key}`, title: `KONEKTADO — ${version.name}`,
+      label: version.key === 'research' ? 'Capstone · Local service discovery' : 'Hackathon · Taglish to provider recommendations',
+      image: version.cover, imageAlt: version.alt
+    }))]
+  : [project]).map((project, index) => {
+  const featured = selectedWork.find(item => item.slug === project.slug);
+  const casePath = `/work/${project.slug}/`;
+  const external = casePath === hackathon.path;
   return {
     slug: project.slug,
     number: String(index + 1).padStart(2, '0'),
@@ -13,10 +24,10 @@ const workProjects = projects.map((project, index) => {
     label: project.slug === 'konektado' ? 'Community platform' : project.label,
     year: project.year,
     group: project.kind === 'featured' ? 'systems' : 'school',
-    href: `/work/${project.slug}/`,
-    external: false,
-    cover: project.image || null,
-    imageAlt: project.imageAlt || '',
+    href: external ? hackathon.destination : casePath,
+    external,
+    cover: featured?.image || project.image || null,
+    imageAlt: featured?.imageAlt || project.imageAlt || '',
     accent: project.accent || '#1f5fef'
   };
 });

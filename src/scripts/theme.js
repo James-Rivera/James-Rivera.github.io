@@ -1,5 +1,5 @@
 const root = document.documentElement;
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let waveCanvas;
 let waveFrame;
@@ -21,9 +21,13 @@ function hash(a, b) {
 function applyTheme(mode) {
   root.dataset.theme = mode;
   document.querySelectorAll('[data-theme-label]').forEach((label) => {
-    label.textContent = mode === 'light' ? 'Light' : 'Dark';
+    label.textContent = mode === 'light' ? 'Dark mode' : 'Light mode';
   });
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'light' ? '#F7F6F3' : '#0A0D12');
+}
+
+function saveTheme(mode) {
+  applyTheme(mode);
   try {
     localStorage.setItem('pf-theme', mode);
     localStorage.setItem('portfolio-theme', mode);
@@ -33,7 +37,7 @@ function applyTheme(mode) {
 function fadeTheme(mode) {
   clearTimeout(themeTimer);
   root.dataset.themeAnim = 'true';
-  applyTheme(mode);
+  saveTheme(mode);
   themeTimer = window.setTimeout(() => delete root.dataset.themeAnim, 700);
 }
 
@@ -54,6 +58,11 @@ function themeWave(mode, flip) {
   waveCanvas.style.display = 'block';
 
   const context = waveCanvas.getContext('2d');
+  if (!context) {
+    waveCanvas.style.display = 'none';
+    flip();
+    return;
+  }
   const dark = mode !== 'light';
   const colors = dark
     ? { top: '#18232F', deep: '#05070B', line: '239,236,228', foam: '255,255,255', foamAlpha: 0.55, lineAlpha: 0.34 }
@@ -171,16 +180,15 @@ function themeWave(mode, flip) {
 }
 
 export function initTheme() {
-  let saved = 'dark';
-  try { saved = localStorage.getItem('pf-theme') || localStorage.getItem('portfolio-theme') || 'dark'; } catch {}
-  applyTheme(saved);
+  applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
 
   if (themeControlsWired) return;
   themeControlsWired = true;
   document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle], .theme-toggle')) return;
     const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-    if (!reducedMotion) themeWave(next, () => fadeTheme(next));
-    else fadeTheme(next);
+    if (waveFrame) return;
+    if (motion.matches) saveTheme(next);
+    else themeWave(next, () => fadeTheme(next));
   });
 }

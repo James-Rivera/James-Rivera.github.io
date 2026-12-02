@@ -1,0 +1,191 @@
+---
+const questions = [
+  ['What do you build?', 'I build web and mobile apps. For KONEKTADO I led technical development across onboarding and backend integration.', 'KONEKTADO case study', '/work/konektado/'],
+  ['Which tools are used at CJNET?', 'The shop uses PhotoDesk to prepare ID photos and print-ready A4 sheets. Staff also use FlowPress to receive customer files through a QR upload.', 'PhotoDesk case study', '/work/photodesk/'],
+  ['What internships are you looking for?', 'I’m looking for software engineering or IT development internships where I can contribute to implementation, integration, debugging and testing.', 'Get in touch', '#contact'],
+  ['How can I get your résumé?', 'Email me to request a copy of my résumé.', 'Request résumé by email', 'mailto:jamescarlorivera52@gmail.com?subject=Resume%20request'],
+];
+---
+
+<button class="ask-button ask-launch" type="button" data-ask-toggle aria-haspopup="dialog" aria-controls="ask-dialog" hidden>
+  <span class="ask-dot" aria-hidden="true"></span> Ask
+</button>
+<dialog class="ask-dialog" id="ask-dialog" data-ask-overlay aria-label="Ask me something">
+  <div class="ask-wash" aria-hidden="true"></div>
+  <div class="ask-surface" aria-hidden="true"></div>
+  <div class="ask-stage">
+    <div class="ask-panels">
+      <div class="ask-list" data-ask-list>
+        <h2 class="ask-title" data-ask-line>What do you want to ask?</h2>
+        {questions.map(([question], index) => (
+          <button type="button" data-ask-question data-ask-line style={`--ask-stagger: ${(index + 1) * 55}ms`}>
+            <span class="ask-mark" aria-hidden="true">→</span> {question}
+          </button>
+        ))}
+      </div>
+      {questions.map(([question, answer, label, href]) => (
+        <div class="ask-answer" data-ask-answer inert>
+          <h3 tabindex="-1">{question}</h3>
+          <p>{answer}</p>
+          <a class="editorial-link" href={href}>{label} ↗</a>
+        </div>
+      ))}
+    </div>
+    <button class="ask-back" type="button" data-ask-back inert>← All questions</button>
+  </div>
+  <button class="ask-button ask-close" type="button" data-ask-close>
+    <span class="ask-dot" aria-hidden="true"></span> Close
+  </button>
+</dialog>
+
+<script>
+  import { initAskOverlay } from '../scripts/interactions.js';
+  initAskOverlay();
+</script>
+
+<style>
+  .ask-button,
+  .ask-dialog { --ask-edge: clamp(16px, 2.4vw, 30px); }
+  .ask-button {
+    position: fixed;
+    right: var(--ask-edge);
+    bottom: max(var(--ask-edge), env(safe-area-inset-bottom));
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 44px;
+    padding: 13px 17px;
+    border: 1px solid var(--fg-34);
+    background: var(--surface);
+    color: var(--fg-62);
+    font: 400 11px/1.35 'JetBrains Mono', monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .ask-button:hover { border-color: var(--fg-62); color: var(--fg); }
+  .ask-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .ask-launch {
+    z-index: 94;
+    justify-content: center;
+    min-width: 100px;
+    min-height: 48px;
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgb(0 0 0 / .24);
+    opacity: 0;
+    transform: translateY(10px);
+    visibility: hidden;
+  }
+  .ask-launch:hover { border-color: var(--fg); background: var(--surface); color: var(--fg); }
+  .ask-launch[hidden] { display: none; }
+  :global(body[data-past-hero]) .ask-launch { opacity: 1; transform: none; visibility: visible; }
+  :global(html:has(#ask-dialog[open])) { scroll-behavior: auto; }
+  :global(body:has(#ask-dialog[open])) .ask-launch { opacity: 0; }
+  .ask-close { z-index: 2; border-color: var(--accent); color: var(--fg); }
+  .ask-close .ask-dot { transform: scale(.42); }
+
+  .ask-dialog {
+    --ask-origin: 100% 100%;
+    --ask-radius: 140vmax;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--fg);
+    background: transparent;
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .ask-dialog::backdrop { background: transparent; }
+  .ask-wash,
+  .ask-surface {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: circle(0 at var(--ask-origin));
+  }
+  .ask-wash { background: var(--accent); opacity: 0; }
+  .ask-surface {
+    background: var(--ov);
+    backdrop-filter: blur(26px) saturate(1.35);
+  }
+  .ask-dialog[data-expanded] :is(.ask-wash, .ask-surface) { clip-path: circle(var(--ask-radius) at var(--ask-origin)); }
+  .ask-dialog[data-expanded]:not([data-wash-finished]) .ask-wash { opacity: 1; }
+
+  .ask-stage {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(48px, 10vh, 140px) clamp(24px, 7vw, 120px) max(84px, 12vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .ask-stage::before, .ask-stage::after { content: ''; flex: 1; }
+  .ask-dialog[data-expanded] .ask-stage { opacity: 1; transform: none; }
+  .ask-title {
+    margin: 0 0 clamp(28px, 5vh, 62px);
+    font: 400 clamp(22px, 3.3vw, 44px)/1.2 'JetBrains Mono', monospace;
+    letter-spacing: .01em;
+    text-transform: lowercase;
+    text-wrap: balance;
+  }
+  .ask-panels { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ask-list, .ask-answer { grid-area: 1 / 1; }
+  .ask-list { display: flex; flex-direction: column; align-items: flex-start; }
+  .ask-list[inert], .ask-answer[inert], .ask-back[inert] { opacity: 0; pointer-events: none; }
+  .ask-list[inert] { transform: translateY(-12px); }
+  .ask-answer[inert] { transform: translateY(16px); }
+  .ask-list button, .ask-back {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--fg-62);
+    cursor: pointer;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .ask-list button {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    min-height: 36px;
+    padding: 7px 0;
+    font-size: clamp(13px, 1.35vw, 17px);
+    letter-spacing: .03em;
+    text-transform: lowercase;
+  }
+  .ask-mark { color: var(--accent); opacity: 0; }
+  .ask-list button:is(:hover, :focus-visible), .ask-back:hover { color: var(--fg); }
+  .ask-list button:is(:hover, :focus-visible) .ask-mark { opacity: 1; translate: 4px; }
+  .ask-answer h3 { margin: 0 0 clamp(16px, 3vh, 30px); font: 400 clamp(12px, 1.2vw, 15px)/1.4 'JetBrains Mono', monospace; color: var(--fg-62); text-transform: lowercase; }
+  .ask-answer p { margin: 0; max-width: 22em; font-size: clamp(21px, 2.9vw, 44px); font-weight: 500; letter-spacing: -.03em; line-height: 1.22; text-wrap: pretty; }
+  .ask-answer a { margin-top: 12px; }
+  .ask-back { align-self: flex-start; margin-top: clamp(20px, 5vh, 58px); min-height: 38px; padding: 6px 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+  .ask-button:focus-visible, .ask-stage :is(button, a):focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ask-button { transition: opacity .65s ease, transform .8s cubic-bezier(.16, 1, .3, 1), color .3s, border-color .3s; }
+    .ask-wash { transition: clip-path .62s cubic-bezier(.76, 0, .24, 1), opacity .38s ease; }
+    .ask-surface { transition: clip-path .72s cubic-bezier(.76, 0, .24, 1); }
+    .ask-dialog[data-expanded] .ask-surface { transition-delay: .1s; }
+    .ask-stage, .ask-list, .ask-answer { transition: opacity .4s ease, transform .6s cubic-bezier(.16, 1, .3, 1); }
+    .ask-dialog[data-expanded] .ask-stage { transition-delay: .28s, .34s; }
+    [data-ask-line] { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .7s cubic-bezier(.16, 1, .3, 1), color .25s; }
+    .ask-dialog[data-expanded] [data-ask-line] { opacity: 1; transform: none; transition-delay: calc(.16s + var(--ask-stagger, 0ms)); }
+    .ask-mark { transition: opacity .25s, translate .3s; }
+    .ask-back { transition: opacity .35s ease, color .25s; }
+  }
+</style>

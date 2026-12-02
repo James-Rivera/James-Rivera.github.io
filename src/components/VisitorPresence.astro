@@ -1,0 +1,76 @@
+<div class="visitor-presence" data-visitor-presence hidden>
+  <div class="visitor-avatars">
+    <details class="visitor-egg">
+      <summary aria-label="Your visitor avatar" title="Your visitor avatar">
+        <img data-visitor-avatar width="22" height="22" alt="" />
+      </summary>
+      <div class="visitor-egg-message">
+        <strong>You found AVERA’s hidden hello.</strong>
+        <span>Thanks for stopping by.</span>
+      </div>
+    </details>
+    <span class="visitor-peers" data-visitor-peers aria-hidden="true"></span>
+  </div>
+  <span class="visitor-count" role="status" title="Browsers active in the last 90 seconds"><strong data-visitor-number></strong> <span data-visitor-label></span></span>
+</div>
+
+<style>
+  .visitor-presence:not([hidden]),
+  .visitor-avatars,
+  .visitor-peers { display: flex; align-items: center; }
+  .visitor-presence {
+    position: relative;
+    flex-direction: column;
+    gap: 5px;
+    font: 400 11px/1.4 'JetBrains Mono', monospace;
+    pointer-events: auto;
+  }
+  .visitor-presence:not([hidden]) { align-items: flex-start; }
+  .visitor-count { color: var(--fg-62); }
+  .visitor-count strong {
+    color: var(--fg);
+    font-weight: 700;
+  }
+  .visitor-egg { z-index: 1; }
+  .visitor-egg summary {
+    display: grid;
+    width: 25px;
+    min-height: 25px;
+    place-items: center start;
+    border-radius: 50%;
+    cursor: pointer;
+    list-style: none;
+  }
+  .visitor-egg summary::-webkit-details-marker { display: none; }
+  .visitor-egg summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .visitor-avatars img,
+  .visitor-avatars :global(.visitor-peer) {
+    display: block;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--fg-34);
+    border-radius: 50%;
+    background: var(--surface);
+    filter: grayscale(1);
+  }
+  .visitor-avatars :global(.visitor-peer + .visitor-peer) { margin-inline-start: -5px; }
+  .visitor-egg-message {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: calc(100% + 8px);
+    width: min(210px, 65vw);
+    padding: 12px;
+    border: 1px solid var(--fg-34);
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .visitor-egg-message strong,
+  .visitor-egg-message span { display: block; }
+  .visitor-egg-message span { margin-top: 4px; color: var(--fg-62); }
+  @media (max-width: 580px) {
+    .visitor-egg-message { inset-inline: 0 auto; }
+  }
+  @media (pointer: coarse) {
+    .visitor-egg summary { width: 44px; min-height: 44px; margin-inline-end: -19px; }
+  }
+</style>

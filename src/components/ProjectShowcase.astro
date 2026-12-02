@@ -1,35 +1,64 @@
 ---
 import ProjectCard from './ProjectCard.astro';
-import { featuredProjects, schoolProjects } from '../data/projects.js';
+import FeaturedShowcase from './FeaturedShowcase.astro';
+import { selectedWork } from '../data/portfolio.js';
+import { schoolProjects } from '../data/projects.js';
 import '../styles/showcases.css';
+
+const projects = selectedWork.filter(project => !['photodesk', 'flowpress'].includes(project.slug));
 ---
-
-<section class="systems" id="work" data-screen-label="Selected projects">
-  <header class="section-heading">
-    <h2>(02) — Selected projects</h2>
-    <span>{featuredProjects.length + schoolProjects.length} projects — <a class="full-index-link" href="/work/">full index ↗</a></span>
-  </header>
-
-  <div class="section-switcher" data-segmented>
-    <div class="section-switcher-tabs" role="tablist" aria-label="Project categories">
-      <button class="is-active" id="projects-flagship-tab" type="button" role="tab" aria-selected="true" aria-controls="projects-flagship" data-segmented-tab="flagship">Flagship</button>
-      <button id="projects-school-tab" type="button" role="tab" aria-selected="false" aria-controls="projects-school" tabindex="-1" data-segmented-tab="school">Archive</button>
-    </div>
-
-    <div class="section-switcher-panels" data-work-list>
-      <div class="section-switcher-panel is-active" id="projects-flagship" role="tabpanel" aria-labelledby="projects-flagship-tab" data-segmented-panel="flagship">
-        <div class="project-list">{featuredProjects.map((project) => <ProjectCard project={project} />)}</div>
+<div class="systems editorial-work" id="work" data-screen-label="Selected projects">
+  <FeaturedShowcase />
+  <section aria-labelledby="other-projects">
+    <header class="section-heading">
+      <h2 id="other-projects">(02) — Other projects</h2>
+      <span><a class="full-index-link editorial-link" href="/work/">Full work index ↗</a></span>
+    </header>
+    <div class="section-switcher" data-segmented>
+      <div class="section-switcher-tabs" role="tablist" aria-label="Project categories">
+        <button class="is-active" id="projects-flagship-tab" type="button" role="tab" aria-selected="true" aria-controls="projects-flagship" data-segmented-tab="flagship">Selected projects</button>
+        <button id="projects-school-tab" type="button" role="tab" aria-selected="false" aria-controls="projects-school" tabindex="-1" data-segmented-tab="school">Archive</button>
       </div>
-      <div class="section-switcher-panel" id="projects-school" role="tabpanel" aria-labelledby="projects-school-tab" aria-hidden="true" inert data-segmented-panel="school">
-        <div class="project-list project-list--school">{schoolProjects.map((project) => <ProjectCard project={project} compact />)}</div>
+      <div class="section-switcher-panels" data-project-panels>
+        <div class="section-switcher-panel is-active" id="projects-flagship" role="tabpanel" aria-labelledby="projects-flagship-tab" data-segmented-panel="flagship">
+          <div class="project-list" data-project-previews>
+            {projects.map(project => <ProjectCard project={project} />)}
+          </div>
+        </div>
+        <div class="section-switcher-panel" id="projects-school" role="tabpanel" aria-labelledby="projects-school-tab" aria-hidden="true" inert data-segmented-panel="school">
+          <div class="project-list project-list--school">
+            {schoolProjects.map(project => <ProjectCard project={project} compact />)}
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-
-  <div class="work-preview" data-work-preview aria-hidden="true"><img src="/images/konektado-cover.webp" alt="" /><span>Selected system</span><strong>KONEKTADO</strong><i></i></div>
-</section>
+  </section>
+</div>
 
 <script>
   import { initSegmentedControls } from '../scripts/showcases.js';
+
   initSegmentedControls();
+
+  const hover = matchMedia('(hover: hover) and (pointer: fine)');
+  for (const row of document.querySelectorAll('[data-project-previews] .project-row--preview')) {
+    const link = row.querySelector<HTMLAnchorElement>('.project-row-link');
+    const preview = row.querySelector<HTMLDetailsElement>('details');
+    if (!link || !preview) continue;
+    let pending = 0;
+
+    const cancel = () => {
+      clearTimeout(pending);
+      pending = 0;
+    };
+    link.addEventListener('pointermove', event => {
+      if (!hover.matches || event.pointerType === 'touch' || preview.open || pending) return;
+      pending = window.setTimeout(() => {
+        pending = 0;
+        if (link.matches(':hover')) preview.open = true;
+      }, 170);
+    }, { passive: true });
+    link.addEventListener('pointerleave', cancel);
+    link.addEventListener('pointerdown', cancel, { passive: true });
+  }
 </script>

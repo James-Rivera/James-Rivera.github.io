@@ -1,0 +1,79 @@
+---
+import SectionHeading from './SectionHeading.astro';
+---
+
+<section class="education" id="education" data-screen-label="Education">
+  <SectionHeading number="04" title="Education" />
+  <div class="education-entry">
+    <div>
+      <h3>
+        <a href="https://www.pup.edu.ph/stotomas/" class="education-campus">
+          <!-- PUP seal from Wikimedia Commons, sourced from the National Historical Commission of the Philippines. -->
+          <img src="/images/pup-seal.svg" width="22" height="22" alt="" />
+          PUP Sto. Tomas
+        </a>
+      </h3>
+      <p>Bachelor of Science in Information Technology</p>
+    </div>
+    <p class="education-graduation">Expected graduation <time datetime="2027-08">August 2027</time></p>
+  </div>
+</section>
+
+<style>
+  .education { padding: 0 var(--pad) clamp(64px, 10vw, 125px); }
+
+  .education-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 12px 32px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .education-entry h3 { margin: 0 0 10px; font-size: inherit; }
+
+  .education-campus {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 5px 11px;
+    border: 1px solid var(--fg-34);
+    border-radius: 4px;
+    background: var(--hover);
+    color: var(--fg);
+    font: 500 clamp(.875rem, 1.6vw, 1rem)/1.3 'JetBrains Mono', monospace;
+    transition: border-color .2s, color .2s, box-shadow .2s;
+  }
+
+  .education-campus img { flex: none; object-fit: contain; }
+
+  .education-campus:is(:hover, :focus-visible) {
+    border-color: #efbb4d;
+    color: #fff5dd;
+    background: linear-gradient(125deg, #561324, #841c36 59%, #5c1529);
+    box-shadow: 0 0 16px #8d193c66, 0 0 7px #efbb4d44, inset 0 0 10px #efbb4d2b;
+  }
+
+  .education-campus:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .education-campus { transition: none; }
+  }
+
+  .education-entry p { margin: 0; color: var(--fg-62); }
+  .education-entry .education-graduation {
+    font: 400 .75rem/1.5 'JetBrains Mono', monospace;
+  }
+
+  .education-graduation time {
+    display: block;
+    margin-top: 4px;
+    color: var(--fg);
+  }
+
+  @media (max-width: 580px) {
+    .education-entry { grid-template-columns: 1fr; }
+  }
+</style>

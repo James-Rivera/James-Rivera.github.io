@@ -5,6 +5,8 @@ import ScreenGallery from '../../components/ScreenGallery.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import KonektadoCase from '../../components/KonektadoCase.astro';
 import { projects } from '../../data/projects.js';
+import { selectedWork } from '../../data/portfolio.js';
+import ProjectEvidence from '../../components/ProjectEvidence.astro';
 import { getCaseDetail } from '../../data/cases.js';
 
 export function getStaticPaths() {
@@ -13,27 +15,34 @@ export function getStaticPaths() {
 
 const { project } = Astro.props;
 const detail = getCaseDetail(project);
+const featured = selectedWork.find(item => item.slug === project.slug);
 const currentIndex = projects.findIndex((item) => item.slug === project.slug);
 const nextProject = projects[(currentIndex + 1) % projects.length];
 ---
 
-<BaseLayout title={`${project.title} — James Carlo Rivera`} description={detail.summary || project.summary} image={project.image} rail={false} defaultTheme={project.theme === 'konektado' ? 'light' : 'dark'}>
-  {project.theme === 'konektado' ? <KonektadoCase project={project} detail={detail} nextProject={nextProject} /> : <article class="case-study" style={`--project-accent:${project.accent}`}>
+<BaseLayout title={`${featured?.caseTitle ?? project.title} — James Carlo Rivera`} description={detail.summary || project.summary} image={project.image} rail={false} defaultTheme={project.theme === 'konektado' ? 'light' : 'dark'}>
+  {project.theme === 'konektado' ? <KonektadoCase /> : <article class="case-study" style={`--project-accent:${project.accent}`}>
     <SiteNav current="work" />
 
-    <header class="case-hero" data-screen-label={project.title}>
+    <header class:list={['case-hero', featured && 'case-hero--featured']} data-screen-label={project.title}>
       <p class="case-eyebrow" data-rise>({project.number}) — {detail.eyebrow}</p>
-      <h1 data-rise>{project.title}</h1>
-      <p class="case-summary" data-rise>{detail.summary || project.summary}</p>
+      <h1 data-rise>{featured?.caseTitle ?? project.title}</h1>
+      <p class="case-summary" data-rise>{featured?.opening ?? detail.summary ?? project.summary}</p>
       <div class="case-fact-row" data-rise>
         {detail.facts.map(([label,value]: [string,string]) => <div><strong>{value}</strong><span>{label}</span></div>)}
       </div>
     </header>
 
-    <div class="case-cover" data-tile>
+    {featured ? <div class="case-project-evidence">
+      <ProjectEvidence project={featured} />
+      {featured.slug === 'photodesk' && <figure class="crop-evidence">
+        <img src="/images/photodesk-crop.webp" alt="PhotoDesk crop controls showing the sample portrait in a square output frame" loading="lazy" decoding="async" />
+        <figcaption>Adjust the crop for the selected preset before exporting the A4 sheet.</figcaption>
+      </figure>}
+    </div> : <div class="case-cover" data-tile>
       {project.image ? <img src={project.image} alt={project.imageAlt || `${project.title} project preview`} /> : <div class="case-cover-art"><span>{project.number}</span><strong>{project.title}</strong><i></i><i></i><i></i></div>}
       <p>{project.title} — project cover</p>
-    </div>
+    </div>}
 
     <div class="case-sections">
       {detail.sections.map((section: any, index: number) => <section data-rise data-screen-label={section.title}>

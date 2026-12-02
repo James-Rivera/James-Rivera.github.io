@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteNav from '../../../components/SiteNav.astro';
+import { overviewPath, versions } from '../../../data/portfolio.js';
+import '../../../styles/case-konektado.css';
+import '../../../styles/konektado-story.css';
+
+const [research, hackathon] = versions;
+const summary = [
+  ['Problem', 'In Barangay San Pedro, residents relied on referrals and group chats to find workers. Services, availability and verification were hard to compare.'],
+  ['Solution', 'We built a local marketplace for jobs and services. One account can hire help or offer work.'],
+  ['Progress', 'My team built role setup, local discovery, messaging and a barangay review queue. I led development and integrated Expo, React Native and Supabase.'],
+  ['Result', 'A public capstone MVP. Residents can browse while verification is pending. Posting and messaging require approval and a completed role profile.'],
+];
+---
+<BaseLayout title="KONEKTADO Research — James Carlo Rivera" description={research.summary} image={research.cover} rail={false} defaultTheme="light">
+  <article class="case-study case-study--konektado kn-story">
+    <SiteNav current="work" />
+    <header class="kn-hero">
+      <a class="editorial-link" href={overviewPath}>← KONEKTADO overview</a>
+      <h1 class="kn-version-title">KONEKTADO Research</h1>
+      <p class="kn-hero-summary">Finding local help in Sto. Tomas, Batangas.</p>
+    </header>
+
+    <div class="kn-section kn-review-grid">
+      <dl class="kn-review-summary">
+        {summary.map(([label, text]) => <div><dt>{label}</dt><dd>{text}</dd></div>)}
+      </dl>
+
+      <section class="kn-review-proof" aria-labelledby="research-proof">
+        <h2 id="research-proof">Proof</h2>
+        <ul class="kn-review-metrics">
+          <li><strong>21</strong> open jobs</li>
+          <li><strong>34</strong> active services</li>
+        </ul>
+        <p>Listings visible to a signed-in demo account on October 29, 2026.</p>
+        <figure>
+          <img src={research.cover} alt={research.alt} decoding="async" />
+          <figcaption>Nearby jobs feed in the research app.</figcaption>
+        </figure>
+        <div class="kn-actions">
+          <a class="kn-button kn-button--primary" href={research.destination}>Try the research app ↗</a>
+          <a class="editorial-link" href="https://github.com/James-Rivera/konektado">View source ↗</a>
+        </div>
+      </section>
+    </div>
+
+    <footer class="kn-section kn-story-footer">
+      <a class="editorial-link" href={overviewPath}>← KONEKTADO overview</a>
+      <a class="editorial-link" href={hackathon.destination}>Hackathon on konektado.app ↗</a>
+    </footer>
+  </article>
+</BaseLayout>

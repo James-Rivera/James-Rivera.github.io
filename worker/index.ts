@@ -1,11 +1,15 @@
+export { VisitorPresence } from './visitor-presence';
+
 const MAX_BODY_BYTES = 4_096;
 const MAX_QUESTION_LENGTH = 500;
+const visitorIdPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 
 type ErrorCode =
   | 'METHOD_NOT_ALLOWED'
   | 'INVALID_CONTENT_TYPE'
   | 'INVALID_JSON'
   | 'INVALID_QUESTION'
+  | 'INVALID_VISITOR'
   | 'BODY_TOO_LARGE'
   | 'LLM_NOT_CONFIGURED'
   | 'NOT_FOUND'
@@ -106,11 +110,22 @@ function errorResponse(error: ApiError, requestId: string): Response {
   );
 }
 
-async function handleApi(request: Request): Promise<Response> {
+async function handleApi(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const requestId = crypto.randomUUID();
 
   try {
+    if (url.pathname === '/api/presence') {
+      if (request.method !== 'POST') {
+        throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Use POST for this endpoint.', { Allow: 'POST' });
+      }
+      const visitorId = request.headers.get('X-Portfolio-Visitor') ?? '';
+      if (!visitorIdPattern.test(visitorId)) {
+        throw new ApiError(400, 'INVALID_VISITOR', 'A valid anonymous visitor ID is required.');
+      }
+      return json(await env.VISITOR_PRESENCE.getByName('portfolio').heartbeat(visitorId.toLowerCase()));
+    }
+
     if (url.pathname === '/api/health') {
       if (request.method !== 'GET') {
         throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Use GET for this endpoint.', {
@@ -174,7 +189,7 @@ export default {
     }
 
     if (url.pathname.startsWith('/api/')) {
-      return handleApi(request);
+      return handleApi(request, env);
     }
 
     return env.ASSETS.fetch(request);
