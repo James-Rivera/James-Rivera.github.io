@@ -1,0 +1,139 @@
+.sole-story {
+  width: min(100% - clamp(36px, 8vw, 104px), 1120px);
+  margin-inline: auto;
+  padding-bottom: 48px;
+}
+
+.sole-story .sole-header {
+  max-width: 68ch;
+  padding-block: clamp(28px, 5vw, 64px) clamp(32px, 4vw, 52px);
+}
+
+.sole-story .sole-back, .sole-story .sole-meta {
+  font-size: .875rem;
+  color: var(--fg-82, var(--fg));
+}
+
+.sole-story h1 {
+  margin: 22px 0 12px;
+  font-size: clamp(3.1rem, 8vw, 6rem);
+  font-weight: 500;
+  letter-spacing: -.065em;
+  line-height: .98;
+}
+
+.sole-story .sole-intro {
+  max-width: 54ch;
+  margin: 0;
+  font-size: clamp(1.08rem, 2vw, 1.35rem);
+  line-height: 1.5;
+}
+
+.sole-story .sole-meta { margin: 14px 0 0; line-height: 1.6; }
+.sole-story .sole-actions, .sole-story .sole-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+.sole-story .sole-actions { margin-top: 22px; }
+
+.sole-story .sole-actions a, .sole-story .sole-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 7px;
+}
+
+.sole-story .sole-demo {
+  padding-inline: 16px;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.sole-story .sole-source, .sole-story .sole-back, .sole-story .sole-evidence-links a, .sole-story .sole-footer a {
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+
+.sole-story .sole-storefront {
+  scroll-margin-top: 70px;
+  margin: clamp(24px, 4vw, 48px) 0 0;
+}
+.sole-story .sole-storefront img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.sole-story .sole-storefront figcaption { margin-top: 13px; font-size: .875rem; line-height: 1.5; }
+
+.sole-story .sole-reading { max-width: 66ch; margin-block: clamp(36px, 6vw, 72px) 48px; }
+.sole-story .sole-reading section { border-top: 1px solid var(--line); padding-block: clamp(36px, 5vw, 60px); scroll-margin-top: 68px; }
+.sole-story .sole-reading h2 { margin: 0 0 20px; font-size: clamp(1.65rem, 4vw, 2.4rem); font-weight: 500; line-height: 1.13; letter-spacing: -.035em; }
+.sole-story .sole-reading p { margin: 0; font-size: 1.0625rem; line-height: 1.7; }
+.sole-story .sole-reading p + p { margin-top: 16px; }
+
+.sole-story .sole-checkout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sole-story .sole-checkout li { border-top: 1px solid var(--line); padding-top: 12px; }
+.sole-story .sole-step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--fg-42);
+  border-radius: 50%;
+  margin-bottom: 8px;
+  font-size: .875rem;
+  font-weight: 600;
+  transition: background-color .32s ease, border-color .32s ease, color .32s ease;
+}
+.sole-story .sole-step-number { background: var(--accent); color: #fff; border-color: var(--accent); }
+@media (min-width: 561px) {
+  .sole-story .sole-checkout li:nth-child(2) .sole-step-number { transition-delay: .1s; }
+  .sole-story .sole-checkout li:nth-child(3) .sole-step-number { transition-delay: .2s; }
+}
+.sole-story .sole-checkout p { margin-top: 6px; font-size: .9375rem; line-height: 1.55; }
+
+.sole-story .sole-pipeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 28px;
+  margin: 28px 0 0;
+  padding-left: 1.4em;
+}
+
+.sole-story .sole-pipeline li { padding-block: 11px 5px; border-top: 1px solid var(--line); }
+.sole-story .sole-pipeline strong, .sole-story .sole-pipeline span { display: block; }
+.sole-story .sole-pipeline span { margin-top: 4px; font-size: .9375rem; line-height: 1.45; }
+.sole-story .sole-evidence-links { display: grid; gap: 12px; margin: 14px 0 0; padding-left: 1.2em; }
+.sole-story .sole-footer { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
+.sole-story a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.sole-story .sole-demo:focus-visible { outline-color: var(--fg); }
+
+@media (max-width: 560px) {
+  .sole-story .reading-progress + .sole-reading { margin-top: 20px; }
+  .sole-story .sole-checkout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .sole-story .sole-checkout li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+  .sole-story .sole-checkout .sole-step-number { margin-bottom: 0; }
+  .sole-story .sole-pipeline { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sole-story .sole-reading section { scroll-margin-top: 48px; }
+  .sole-story .sole-footer { gap: 4px 12px; font-size: .875rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sole-story[data-scroll-emphasis] .reading-emphasized .sole-step-copy {
+    transition: color .42s ease-out;
+  }
+  .sole-story[data-scroll-emphasis] [data-reading-reveal]:not(.reading-emphasized) .sole-step-copy {
+    color: color-mix(in srgb, var(--fg) 74%, var(--bg));
+  }
+  .sole-story[data-scroll-emphasis] [data-reading-reveal]:not(.reading-emphasized) .sole-step-number {
+    background: transparent;
+    color: var(--fg);
+    border-color: var(--fg-42);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sole-story .sole-step-number { transition: none; }
+}

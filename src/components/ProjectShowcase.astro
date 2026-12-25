@@ -1,64 +1,16 @@
 ---
-import ProjectCard from './ProjectCard.astro';
 import FeaturedShowcase from './FeaturedShowcase.astro';
-import { selectedWork } from '../data/portfolio.js';
-import { schoolProjects } from '../data/projects.js';
-import '../styles/showcases.css';
-
-const projects = selectedWork.filter(project => !['photodesk', 'flowpress'].includes(project.slug));
 ---
+
 <div class="systems editorial-work" id="work" data-screen-label="Selected projects">
   <FeaturedShowcase />
-  <section aria-labelledby="other-projects">
-    <header class="section-heading">
-      <h2 id="other-projects">(02) — Other projects</h2>
-      <span><a class="full-index-link editorial-link" href="/work/">Full work index ↗</a></span>
-    </header>
-    <div class="section-switcher" data-segmented>
-      <div class="section-switcher-tabs" role="tablist" aria-label="Project categories">
-        <button class="is-active" id="projects-flagship-tab" type="button" role="tab" aria-selected="true" aria-controls="projects-flagship" data-segmented-tab="flagship">Selected projects</button>
-        <button id="projects-school-tab" type="button" role="tab" aria-selected="false" aria-controls="projects-school" tabindex="-1" data-segmented-tab="school">Archive</button>
-      </div>
-      <div class="section-switcher-panels" data-project-panels>
-        <div class="section-switcher-panel is-active" id="projects-flagship" role="tabpanel" aria-labelledby="projects-flagship-tab" data-segmented-panel="flagship">
-          <div class="project-list" data-project-previews>
-            {projects.map(project => <ProjectCard project={project} />)}
-          </div>
-        </div>
-        <div class="section-switcher-panel" id="projects-school" role="tabpanel" aria-labelledby="projects-school-tab" aria-hidden="true" inert data-segmented-panel="school">
-          <div class="project-list project-list--school">
-            {schoolProjects.map(project => <ProjectCard project={project} compact />)}
-          </div>
-        </div>
-      </div>
+  <article class="home-feature">
+    <div class="home-feature-copy">
+      <h3>SoleSource</h3>
+      <p>I connected a sneaker storefront to PHP checkout and MySQL order records. The project also uses Power BI for store reporting.</p>
+      <a class="home-text-link" href="/work/solesource/">Read the SoleSource case study ↗</a>
+      <p class="home-related">From our family print shop, <a href="/work/flowpress/">FlowPress</a> documents a past upload workflow.</p>
     </div>
-  </section>
+    <img class="home-feature-media" src="/images/solesource-home.webp" alt="SoleSource sneaker storefront with a featured Adidas Gazelle" width="1440" height="768" loading="lazy" decoding="async" />
+  </article>
 </div>
-
-<script>
-  import { initSegmentedControls } from '../scripts/showcases.js';
-
-  initSegmentedControls();
-
-  const hover = matchMedia('(hover: hover) and (pointer: fine)');
-  for (const row of document.querySelectorAll('[data-project-previews] .project-row--preview')) {
-    const link = row.querySelector<HTMLAnchorElement>('.project-row-link');
-    const preview = row.querySelector<HTMLDetailsElement>('details');
-    if (!link || !preview) continue;
-    let pending = 0;
-
-    const cancel = () => {
-      clearTimeout(pending);
-      pending = 0;
-    };
-    link.addEventListener('pointermove', event => {
-      if (!hover.matches || event.pointerType === 'touch' || preview.open || pending) return;
-      pending = window.setTimeout(() => {
-        pending = 0;
-        if (link.matches(':hover')) preview.open = true;
-      }, 170);
-    }, { passive: true });
-    link.addEventListener('pointerleave', cancel);
-    link.addEventListener('pointerdown', cancel, { passive: true });
-  }
-</script>

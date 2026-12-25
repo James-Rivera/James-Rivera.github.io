@@ -72,9 +72,17 @@ async function heartbeat() {
   }
 }
 
-function watchVisibility() {
+function stopHeartbeat() {
   clearInterval(interval);
-  if (document.hidden) return;
+  interval = undefined;
+}
+
+function watchVisibility() {
+  if (document.hidden) {
+    stopHeartbeat();
+    return;
+  }
+  if (interval !== undefined) return;
   void heartbeat();
   interval = setInterval(heartbeat, refreshInterval);
 }
@@ -82,6 +90,6 @@ function watchVisibility() {
 if (window.top === window && typeof crypto.randomUUID === 'function') {
   document.addEventListener('visibilitychange', watchVisibility);
   window.addEventListener('pageshow', watchVisibility);
-  window.addEventListener('pagehide', () => clearInterval(interval));
-  watchVisibility();
+  window.addEventListener('pagehide', stopHeartbeat);
+  if (document.readyState === 'complete') watchVisibility();
 }

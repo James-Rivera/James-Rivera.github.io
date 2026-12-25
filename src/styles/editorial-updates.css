@@ -59,20 +59,18 @@
   text-wrap: pretty;
 }
 .hero-editorial .hero-internship-status {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 9px;
   width: auto;
   color: var(--fg);
   font-size: clamp(13px, 1.2vw, 16px);
 }
-.hero-internship-status::before {
+.hero-status-start { white-space: nowrap; }
+.hero-status-start::before {
   content: '';
-  flex: none;
-  align-self: center;
+  display: inline-block;
   width: 7px;
   height: 7px;
+  margin-inline-end: .55em;
+  vertical-align: .1em;
   border-radius: 50%;
   background: var(--accent);
 }

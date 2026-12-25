@@ -1,0 +1,33 @@
+---
+import '../styles/risfi-press.css';
+
+const stories = [
+  {
+    title: 'From qualifiers to the main event',
+    href: 'https://www.facebook.com/share/p/1FLBK2A8kJ/',
+    image: '/images/konektado-story/qualifiers-press-report-thumb.webp',
+  },
+  {
+    title: 'INNOBYTE takes 3rd Runner-Up',
+    href: 'https://www.facebook.com/share/p/19Zfa9U1LA/',
+    image: '/images/konektado-story/third-runner-up-press-report-thumb.webp',
+  },
+];
+---
+
+<div class="risfi-press" role="group" aria-label="Press coverage by The Cloud Sentinel">
+  <p class="risfi-press-label">In the news <span>Coverage by The Cloud Sentinel</span></p>
+  <ul>
+    {stories.map(story => (
+      <li>
+        <a href={story.href}>
+          <img src={story.image} alt="" width="336" height="336" loading="lazy" decoding="async" />
+          <span>
+            <strong>{story.title}</strong>
+            <span class="risfi-press-action">Read original post <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>

@@ -1,0 +1,161 @@
+.hero-editorial .hero-intro-skip {
+  position: absolute;
+  z-index: 97;
+  inset: 18px var(--pad) auto auto;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--fg);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hero-editorial .hero-intro-skip:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+
+.hero-utility-links {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+  pointer-events: auto;
+}
+
+.hero-utility-links a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--fg);
+  border-radius: 4px;
+}
+
+.hero-utility-links a:hover { background: var(--ov); }
+.hero-utility-links a:focus-visible { outline: 2px solid var(--fg); outline-offset: -3px; }
+.hero-utility-links svg { width: 18px; height: 18px; }
+
+.home-section {
+  width: min(100%, 1490px);
+  margin-inline: auto;
+  padding: clamp(56px, 9vw, 128px) var(--pad) 0;
+}
+
+.home-feature {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 7vw, 96px);
+  padding-block: clamp(36px, 6vw, 76px);
+  border-bottom: 1px solid var(--line);
+}
+
+.home-feature h3, .home-award h3 {
+  margin: 0 0 16px;
+  font-size: clamp(2.3rem, 5.5vw, 5.55rem);
+  line-height: .98;
+  letter-spacing: -.065em;
+  font-weight: 500;
+}
+
+.home-feature p, .home-award-heading p {
+  max-width: 48ch;
+  margin: 0 0 16px;
+  font-size: clamp(1.06rem, 1.6vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.home-feature-media {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 620px;
+  object-fit: contain;
+  background: var(--surface);
+}
+
+.home-text-link, .home-related a {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.home-feature .home-related {
+  margin: 20px 0 0;
+  color: var(--fg-62);
+  font-size: .9375rem;
+}
+
+.home-award-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .75fr);
+  align-items: end;
+  gap: 24px 64px;
+  margin: clamp(26px, 5vw, 62px) 0 32px;
+}
+
+.home-award-heading h3 { margin: 0; }
+
+.home-award-photos {
+  display: grid;
+  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  gap: 18px 26px;
+}
+
+.home-award-photos figure { margin: 0; }
+.home-award-primary { grid-row: span 2; }
+
+.home-award-photos img { display: block; width: 100%; height: auto; }
+.home-award-photos figcaption { margin-top: 8px; color: var(--fg-62); font-size: .875rem; }
+
+.portfolio-contact .contact-title {
+  font-size: clamp(3.3rem, 11vw, 13rem);
+  margin-bottom: clamp(36px, 6vw, 80px);
+}
+
+.portfolio-contact-detail { border-top: 1px solid var(--line); padding-top: 22px; }
+.portfolio-contact-detail p { margin: 10px 0 0; color: var(--fg-62); }
+
+.portfolio-contact-address { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.portfolio-contact-address a { text-decoration: underline; text-underline-offset: .23em; overflow-wrap: anywhere; }
+.portfolio-contact-address button {
+  min-height: 44px;
+  padding: 7px 12px;
+  background: transparent;
+  border: 1px solid var(--fg-34);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+.portfolio-contact-address [role='status']:empty { display: none; }
+.portfolio-contact-address [role='status'] { font-size: .875rem; }
+
+.portfolio-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 24px 42px;
+}
+
+.portfolio-contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 9px 13px;
+  border: 1px solid var(--fg-34);
+  color: var(--fg);
+}
+
+.portfolio-contact-links a.contact-email-primary { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+.portfolio-contact-links a:hover { border-color: var(--fg); text-decoration: underline; text-underline-offset: .2em; }
+.portfolio-contact-links svg { width: 18px; height: 18px; flex: none; }
+
+@media (max-width: 740px) {
+  .home-feature, .home-award-heading { grid-template-columns: minmax(0, 1fr); }
+  .home-award-photos { gap: 20px 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-award-primary { grid-column: 1 / -1; grid-row: auto; }
+}
+
+@media (max-width: 580px) {
+  .hero-editorial .hero-research-cta { font-size: .875rem; }
+  .portfolio-contact .contact-title { font-size: clamp(3.15rem, 13vw, 5rem); }
+}

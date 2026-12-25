@@ -25,8 +25,10 @@ const updateScroll = () => {
   scrollFrame = 0;
   const viewport = innerHeight;
   if (hero) document.body.toggleAttribute('data-past-hero', hero.getBoundingClientRect().bottom <= 1);
-  const distance = document.documentElement.scrollHeight - viewport;
-  if (railFill) railFill.style.height = `${Math.max(0, Math.min(1, scrollY / Math.max(1, distance))) * 100}%`;
+  if (railFill) {
+    const distance = document.documentElement.scrollHeight - viewport;
+    railFill.style.height = `${Math.max(0, Math.min(1, scrollY / Math.max(1, distance))) * 100}%`;
+  }
   if (railLabel) {
     let current = 'Hero';
     sections.forEach((section) => {
@@ -36,9 +38,13 @@ const updateScroll = () => {
   }
 };
 
-addEventListener('scroll', () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll); }, { passive: true });
-addEventListener('resize', updateScroll, { passive: true });
-updateScroll();
+if (hero || railFill || railLabel) {
+  addEventListener('scroll', () => {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
+  }, { passive: true });
+  addEventListener('resize', updateScroll, { passive: true });
+  updateScroll();
+}
 
 const spine = document.querySelector('.timeline-spine');
 if (spine) {

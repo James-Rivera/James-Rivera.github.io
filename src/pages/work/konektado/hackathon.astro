@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteNav from '../../../components/SiteNav.astro';
+import RisfiPhoto from '../../../components/RisfiPhoto.astro';
+import RisfiPress from '../../../components/RisfiPress.astro';
+import ReadingGuide from '../../../components/ReadingGuide.astro';
+import { overviewPath, versions } from '../../../data/portfolio.js';
+import '../../../styles/case-konektado.css';
+import '../../../styles/konektado-story.css';
+
+const [research, hackathon] = versions;
+const sections = [
+  { id: 'hackathon-decisions', label: 'Design and contributions', short: 'Design & contributions' },
+  { id: 'hackathon-demo', label: 'Prototype walkthrough', short: 'Prototype walkthrough' },
+  { id: 'risfi-award', label: 'RISFI award', short: 'RISFI award' },
+];
+const photos = [
+  { name: 'third-runner-up', alt: 'Team INNOBYTE with certificates and a ceremonial prize cheque', caption: 'Team INNOBYTE earned 3rd Runner-Up at PUP RISFI 2026.' },
+  { name: 'team-innobyte', alt: 'Team INNOBYTE and fellow attendees under the hackathon banner', caption: 'Team INNOBYTE and fellow participants at the hackathon.' },
+  { name: 'award-presentation', alt: 'Participants receiving awards during the hackathon ceremony', caption: 'The PUP RISFI hackathon awarding ceremony.' },
+];
+---
+
+<BaseLayout title="KONEKTADO Hackathon — James Carlo Rivera" description={hackathon.summary} image={hackathon.cover} rail={false} defaultTheme="light">
+  <article class="case-study case-study--konektado kn-story" data-reading-story>
+    <SiteNav current="work" />
+    <header class="kn-hero">
+      <a class="editorial-link" href={overviewPath}>← KONEKTADO overview</a>
+      <h1 class="kn-version-title">KONEKTADO Hackathon</h1>
+      <p class="kn-hero-summary">I led Team INNOBYTE as product manager and forked the Research app. I developed the AI workflow that turns a Taglish request into nearby provider recommendations.</p>
+      <nav class="kn-actions" aria-label="Hackathon project links">
+        <a class="kn-button kn-button--primary" href={hackathon.destination}>Open the public prototype showcase ↗</a>
+        <a class="editorial-link" href="/work/konektado-landing/">Showcase website and source →</a>
+      </nav>
+      <p class="kn-link-note">The full hackathon application and its source are private.</p>
+    </header>
+
+    <ReadingGuide sections={sections} />
+
+    <section class="kn-section kn-reading-section" id="hackathon-decisions" aria-labelledby="hackathon-decisions-title">
+      <h2 id="hackathon-decisions-title">From a request to a match</h2>
+      <dl class="kn-review-summary">
+        <div><dt>Scope</dt><dd data-scroll-copy>For the competition, I proposed focusing the broader marketplace on one task: asking for help without having to know the service category first.</dd></div>
+        <div><dt>My role</dt><dd data-scroll-copy>As team lead and product manager, I defined the request-to-match flow and built its AI for interpreting requests and recommending providers.</dd></div>
+        <div><dt>Home screen</dt><dd data-scroll-copy>I designed a new home screen around the AI-assisted matching flow. Dale Andrew Lee implemented the design.</dd></div>
+        <div><dt>Design decision</dt><dd data-scroll-copy>We added a review step before showing matches. People can check what the prototype understood from their request before comparing providers.</dd></div>
+      </dl>
+    </section>
+
+    <section class="kn-section kn-reading-section" id="hackathon-demo" aria-labelledby="hackathon-demo-title">
+      <h2 id="hackathon-demo-title">Prototype walkthrough</h2>
+      <p data-scroll-copy>The public showcase follows a Taglish air-conditioner repair request through review and provider recommendations.</p>
+      <figure class="kn-reading-figure">
+        <img src={hackathon.cover} alt={hackathon.alt} width="960" height="540" loading="lazy" decoding="async" />
+        <figcaption>A captured screen from the hackathon prototype.</figcaption>
+      </figure>
+    </section>
+
+
+    <section class="kn-section kn-reading-section" id="risfi-award" aria-labelledby="risfi-award-title">
+      <h2 id="risfi-award-title">3rd Runner-Up at PUP RISFI 2026</h2>
+      <p data-scroll-copy>Team INNOBYTE earned the award for the hackathon fork.</p>
+      <div class="kn-event-photos">
+        {photos.map((photo, index) => (
+          <figure>
+            <RisfiPhoto name={photo.name} alt={photo.alt} sizes={index === 0 ? "(max-width: 1320px) 92vw, 1200px" : "(max-width: 700px) 92vw, (max-width: 1320px) 45vw, 590px"} />
+            <figcaption>{photo.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="risfi-photo-credit">Event photos provided by RISFI.</p>
+      <RisfiPress />
+    </section>
+
+    <footer class="kn-section kn-story-footer">
+      <a class="editorial-link" href={overviewPath}>← KONEKTADO overview</a>
+      <a class="editorial-link" href={research.path}>Read the research case study →</a>
+    </footer>
+  </article>
+</BaseLayout>

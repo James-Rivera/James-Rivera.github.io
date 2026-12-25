@@ -7,84 +7,158 @@
     const frame = document.currentScript.previousElementSibling;
     const artwork = frame.querySelector('img');
     const hero = document.querySelector('.hero-editorial');
+    const heroBody = hero.querySelector('.hero-body');
+    const glow = hero.querySelector('.liquid-blue-background');
     const reel = hero.querySelector('.hero-reel');
     const featured = document.getElementById('konektado');
     const track = featured.querySelector('[data-featured-track]');
-    const preview = featured.querySelector('.featured-visual--research');
+    const deck = track.querySelector('[data-featured-deck]');
+    const researchChapter = featured.querySelector('.featured-chapter--research');
+    const copy = researchChapter.querySelector('.featured-copy');
+    const preview = researchChapter.querySelector('.featured-preview');
     const research = preview.querySelector('img');
     const root = document.documentElement;
     const motion = matchMedia('(min-width: 900px) and (min-height: 540px) and (prefers-reduced-motion: no-preference)');
     const clamp = value => Math.max(0, Math.min(1, value));
     const mix = (start, end, value) => start + (end - start) * value;
     const ease = value => value * value * (3 - 2 * value);
+
     // The headline still is a 480 × 270 crop of the same onboarding photograph.
     const reelCrop = { width: 480, centerX: 966, centerY: 414 };
     let requested = 0;
+    let geometry;
+    let sizedFor;
 
     const release = () => {
       if (frame.hidden) return;
       frame.hidden = true;
       root.removeAttribute('data-hero-handoff');
-      root.style.removeProperty('--handoff-progress');
-      hero.style.removeProperty('--handoff-glow');
+      heroBody.style.removeProperty('--handoff-progress');
+      copy.style.removeProperty('--handoff-progress');
+      glow.style.removeProperty('--handoff-glow');
+    };
+
+    const reset = () => {
+      hero.removeAttribute('data-reel-research');
+      release();
+    };
+
+    const measure = scroll => {
+      const source = reel.getBoundingClientRect();
+      const trackTop = track.getBoundingClientRect().top;
+      const deckTop = deck.getBoundingClientRect().top;
+      const destination = preview.getBoundingClientRect();
+
+      return {
+        trackY: trackTop + scroll,
+        sourceY: source.top + scroll,
+        sourceX: source.left,
+        sourceWidth: source.width,
+        sourceHeight: source.height,
+        destinationX: destination.left,
+        destinationY: destination.top - deckTop,
+        destinationWidth: destination.width,
+        destinationHeight: destination.height,
+      };
     };
 
     const update = () => {
       requested = 0;
-      const available = motion.matches && track.hasAttribute('data-scroll-enhanced')
-        && !hero.hasAttribute('data-intro-loading') && (!location.hash || location.hash === '#top')
-        && !featured.contains(document.activeElement);
-      const trackTop = track.getBoundingClientRect().top;
-      if (!available || trackTop <= 0 || trackTop > innerHeight * 1.25) {
-        hero.removeAttribute('data-reel-research');
-        release();
+      if (!motion.matches || !track.hasAttribute('data-scroll-enhanced')
+        || hero.hasAttribute('data-intro-loading') || (location.hash && location.hash !== '#top')
+        || featured.contains(document.activeElement)) {
+        reset();
+        return;
+      }
+
+      const scroll = scrollY;
+      const viewport = innerHeight;
+      geometry ??= measure(scroll);
+      const trackTop = geometry.trackY - scroll;
+      if (trackTop <= 0 || trackTop > viewport * 1.25) {
+        reset();
         return;
       }
 
       if (!artwork.hasAttribute('src')) artwork.src = research.currentSrc || research.src;
-      const source = reel.getBoundingClientRect();
-      const start = source.top - innerHeight * .31;
-      hero.toggleAttribute('data-reel-research', start < innerHeight * .13);
+      const start = geometry.sourceY - scroll - viewport * .31;
+      hero.toggleAttribute('data-reel-research', start < viewport * .13);
       if (start >= 0 || !artwork.naturalWidth) {
         release();
         return;
       }
 
-      const destination = preview.getBoundingClientRect();
       const progress = clamp(-start / (trackTop - start));
       const travel = ease(progress);
       const size = ease(clamp(progress * 1.09));
-      const width = mix(source.width, destination.width, size);
-      const height = mix(source.height, destination.height, size);
-      const x = mix(source.left, destination.left, travel);
-      const y = mix(innerHeight * .31, destination.top - trackTop, travel) + Math.sin(Math.PI * travel) * innerHeight * .045;
+      const { destinationWidth, destinationHeight } = geometry;
+      const width = mix(geometry.sourceWidth, destinationWidth, size);
+      const height = mix(geometry.sourceHeight, destinationHeight, size);
+      const x = mix(geometry.sourceX, geometry.destinationX, travel);
+      const y = mix(viewport * .31, geometry.destinationY, travel) + Math.sin(Math.PI * travel) * viewport * .045;
+      const frameScaleX = width / destinationWidth;
+      const frameScaleY = height / destinationHeight;
 
-      // Interpolate the crop separately from the frame so the phone never stretches.
-      const endScale = Math.max(destination.width / artwork.naturalWidth, destination.height / artwork.naturalHeight);
-      const cropWidth = mix(reelCrop.width, destination.width / endScale, travel);
+      // Counter-scale the artwork inside the transform-driven frame to preserve the crop.
+      const endScale = Math.max(destinationWidth / artwork.naturalWidth, destinationHeight / artwork.naturalHeight);
+      const cropWidth = mix(reelCrop.width, destinationWidth / endScale, travel);
       const scale = width / cropWidth;
       const centerX = mix(reelCrop.centerX, artwork.naturalWidth / 2, travel);
       const centerY = mix(reelCrop.centerY, artwork.naturalHeight / 2, travel);
-      frame.style.width = `${width}px`;
-      frame.style.height = `${height}px`;
-      frame.style.transform = `translate3d(${x}px,${y}px,0)`;
-      artwork.style.transform = `translate3d(${width / 2 - centerX * scale}px,${height / 2 - centerY * scale}px,0) scale(${scale})`;
-      hero.style.setProperty('--handoff-glow', String(1 - ease(clamp(progress * 1.45))));
-      root.style.setProperty('--handoff-progress', String(progress));
-      root.setAttribute('data-hero-handoff', '');
-      frame.hidden = false;
+      if (sizedFor !== geometry) {
+        frame.style.width = `${destinationWidth}px`;
+        frame.style.height = `${destinationHeight}px`;
+        sizedFor = geometry;
+      }
+      frame.style.transform = `translate3d(${x}px,${y}px,0) scale(${frameScaleX},${frameScaleY})`;
+      artwork.style.transform = `translate3d(${(width / 2 - centerX * scale) / frameScaleX}px,${(height / 2 - centerY * scale) / frameScaleY}px,0) scale(${scale / frameScaleX},${scale / frameScaleY})`;
+      glow.style.setProperty('--handoff-glow', String(1 - ease(clamp(progress * 1.45))));
+      heroBody.style.setProperty('--handoff-progress', String(progress));
+      copy.style.setProperty('--handoff-progress', String(progress));
+
+      if (frame.hidden) {
+        root.setAttribute('data-hero-handoff', '');
+        frame.hidden = false;
+      }
     };
 
-    const queue = () => { if (!requested) requested = requestAnimationFrame(update); };
+    const queue = () => {
+      if (motion.matches && !requested) requested = requestAnimationFrame(update);
+    };
+
+    const invalidate = () => {
+      geometry = undefined;
+      queue();
+    };
+
+    const resize = new ResizeObserver(invalidate);
+    const layout = new MutationObserver(invalidate);
+    const syncMotion = () => {
+      if (motion.matches) {
+        [hero, reel, track, preview].forEach(element => resize.observe(element));
+        layout.observe(hero, { attributes: true, attributeFilter: ['data-intro-loading'] });
+        layout.observe(track, { attributes: true, attributeFilter: ['data-scroll-enhanced'] });
+        invalidate();
+      } else {
+        resize.disconnect();
+        layout.disconnect();
+        cancelAnimationFrame(requested);
+        requested = 0;
+        geometry = undefined;
+        reset();
+      }
+    };
+
     addEventListener('scroll', queue, { passive: true });
-    addEventListener('resize', queue, { passive: true });
+    addEventListener('resize', invalidate, { passive: true });
     addEventListener('hashchange', queue);
-    addEventListener('pageshow', queue);
-    motion.addEventListener('change', queue);
+    addEventListener('pageshow', invalidate);
+    motion.addEventListener('change', syncMotion);
     featured.addEventListener('focusin', queue);
+    featured.addEventListener('focusout', queue);
     artwork.addEventListener('load', queue);
-    new ResizeObserver(queue).observe(track);
-    queue();
+    document.fonts.ready.then(invalidate);
+    syncMotion();
   })();
 </script>
 
@@ -95,6 +169,8 @@
     top: 0;
     left: 0;
     overflow: hidden;
+    transform-origin: top left;
+    will-change: transform;
     pointer-events: none;
     background: #dedede;
   }

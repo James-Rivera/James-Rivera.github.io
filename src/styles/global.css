@@ -118,3 +118,6 @@ button{font:inherit;color:inherit}img{display:block;max-width:100%}
 @media(max-width:380px){.site-nav,.hero-nav{gap:10px}.site-nav-links,.hero-nav>.site-nav-links{gap:8px;font-size:9px;letter-spacing:.08em}.hero-title .eyebrow{font-size:8px}.hero-links{gap:12px}}
 @media(max-width:1000px) and (min-width:761px){.process-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.process-grid{grid-template-columns:1fr}}
+
+.case-quick-links{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:20px}
+.case-quick-links a{text-decoration:underline;text-underline-offset:.22em;padding-block:8px}

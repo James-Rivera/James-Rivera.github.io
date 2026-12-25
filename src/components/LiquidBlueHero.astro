@@ -10,7 +10,6 @@
     const glows = [...hero.querySelectorAll('.hero-preview-glow')];
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
-    let lastUpdate = -Infinity;
     let pointer;
 
     const reset = () => {
@@ -20,31 +19,26 @@
       glows.forEach(glow => glow.style.removeProperty('--liquid-hover'));
     };
 
-    const reactToHover = (now) => {
-      if (hero.hasAttribute('data-reel-offscreen')) {
-        reset();
-        return;
-      }
-      if (now - lastUpdate >= 32) {
-        lastUpdate = now;
-        // Measure the drifting layers. Only their inner gradients respond to hover.
-        const strengths = glows.map(glow => {
-          const { left, top, width, height } = glow.getBoundingClientRect();
-          const x = (pointer.x - left - width / 2) / (width * .43);
-          const y = (pointer.y - top - height / 2) / (height * .43);
-          return Math.max(0, 1 - Math.hypot(x, y)) ** 1.5;
-        });
-        glows.forEach((glow, i) => glow.style.setProperty('--liquid-hover', strengths[i].toFixed(3)));
-      }
-      frame = requestAnimationFrame(reactToHover);
+    const reactToHover = () => {
+      frame = 0;
+      if (!pointer) return;
+      // Measure the drifting layers. Only their inner gradients respond to hover.
+      const strengths = glows.map(glow => {
+        const { left, top, width, height } = glow.getBoundingClientRect();
+        const x = (pointer.x - left - width / 2) / (width * .43);
+        const y = (pointer.y - top - height / 2) / (height * .43);
+        return Math.max(0, 1 - Math.hypot(x, y)) ** 1.5;
+      });
+      glows.forEach((glow, i) => glow.style.setProperty('--liquid-hover', strengths[i].toFixed(3)));
     };
 
     new IntersectionObserver(([entry]) => {
       hero.toggleAttribute('data-reel-offscreen', !entry.isIntersecting);
+      if (!entry.isIntersecting && pointer) reset();
     }).observe(hero);
 
     hero.addEventListener('pointermove', event => {
-      if (event.pointerType === 'touch' || reducedMotion.matches || hero.hasAttribute('data-intro-loading')) return;
+      if (event.pointerType === 'touch' || reducedMotion.matches || hero.hasAttribute('data-intro-loading') || hero.hasAttribute('data-reel-offscreen')) return;
       pointer = { x: event.clientX, y: event.clientY };
       if (!frame) frame = requestAnimationFrame(reactToHover);
     }, { passive: true });

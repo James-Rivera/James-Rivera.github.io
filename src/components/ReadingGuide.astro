@@ -1,0 +1,107 @@
+---
+import '../styles/reading-guide.css';
+
+interface Props {
+  sections: { id: string; label: string; short: string }[];
+}
+
+const { sections } = Astro.props;
+---
+
+<nav class="reading-jumps" aria-label="On this page">
+  <p>On this page</p>
+  <ul>
+    {sections.map(({ id, label, short }) => <li><a href={`#${id}`} data-section-label={short}>{label} <span aria-hidden="true">↓</span></a></li>)}
+  </ul>
+</nav>
+
+<slot />
+
+<div class="reading-progress" data-reading-progress hidden>
+  <span data-reading-section></span>
+  <span data-reading-count></span>
+</div>
+
+<script>
+  const story = document.querySelector<HTMLElement>('[data-reading-story]');
+  const links = [...(story?.querySelectorAll<HTMLAnchorElement>('[data-section-label]') ?? [])];
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  const progress = story?.querySelector<HTMLElement>('[data-reading-progress]');
+  const sectionLabel = progress?.querySelector('[data-reading-section]');
+  const sectionCount = progress?.querySelector('[data-reading-count]');
+
+  if (story && progress && sectionLabel && sectionCount) {
+    let current = -2;
+    let requested = window.location.hash;
+    let scheduled = false;
+    function updateGuide() {
+      scheduled = false;
+      const readingLine = Math.min(144, window.innerHeight * .27);
+      let active = sections.findLastIndex(section => section && section.getBoundingClientRect().top <= readingLine);
+      const lastSection = sections.at(-1);
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      if (atBottom && lastSection && lastSection.getBoundingClientRect().top < window.innerHeight) {
+        const requestedIndex = links.findIndex(link => link.hash === requested);
+        const requestedTop = sections[requestedIndex]?.getBoundingClientRect().top;
+        active = requestedTop !== undefined && requestedTop >= readingLine && requestedTop < window.innerHeight
+          ? requestedIndex
+          : sections.length - 1;
+      }
+      if (active === current) return;
+      current = active;
+
+      links.forEach((link, index) => {
+        if (index === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+
+      const displayIndex = Math.max(active, 0);
+      sectionLabel!.textContent = links[displayIndex]?.dataset.sectionLabel ?? '';
+      sectionCount!.textContent = `${displayIndex + 1} of ${sections.length}`;
+    }
+
+    function scheduleGuide() {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(updateGuide);
+    }
+
+    progress.hidden = false;
+    updateGuide();
+    window.addEventListener('scroll', scheduleGuide, { passive: true });
+    window.addEventListener('resize', scheduleGuide);
+    window.addEventListener('pageshow', scheduleGuide);
+    window.addEventListener('hashchange', () => {
+      requested = window.location.hash;
+      scheduleGuide();
+    });
+
+    function followManualScroll() {
+      if (!requested) return;
+      requested = '';
+      scheduleGuide();
+    }
+
+    window.addEventListener('wheel', followManualScroll, { passive: true });
+    window.addEventListener('touchmove', followManualScroll, { passive: true });
+    window.addEventListener('keydown', event => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+        followManualScroll();
+      }
+    });
+  }
+
+  if (story && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const copy = story.querySelectorAll<HTMLElement>('[data-scroll-copy], [data-reading-reveal]');
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('reading-emphasized');
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -12% 0px', threshold: .35 });
+
+    copy.forEach(item => observer.observe(item));
+    story.setAttribute('data-scroll-emphasis', '');
+  }
+</script>

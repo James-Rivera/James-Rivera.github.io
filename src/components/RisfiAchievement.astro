@@ -1,0 +1,34 @@
+---
+import { versions } from '../data/portfolio.js';
+import SectionHeading from './SectionHeading.astro';
+import RisfiPhoto from './RisfiPhoto.astro';
+import RisfiPress from './RisfiPress.astro';
+
+const [, hackathon] = versions;
+---
+<section class="home-award home-section" id="risfi" data-screen-label="RISFI achievement" aria-label="RISFI achievement">
+  <SectionHeading number="02" title="Achievement" />
+  <div class="home-award-heading">
+    <h3>3rd Runner-Up<br />at PUP RISFI 2026</h3>
+    <div>
+      <p>I led Team INNOBYTE as product manager and built KONEKTADO’s AI matching workflow. The prototype turned a Taglish request into nearby provider recommendations.</p>
+      <a class="home-text-link" href={hackathon.path}>Read the Hackathon case study ↗</a>
+    </div>
+  </div>
+  <div class="home-award-photos">
+    <figure class="home-award-primary">
+      <RisfiPhoto name="third-runner-up" alt="Team INNOBYTE with certificates and a ceremonial prize cheque" sizes="(max-width: 740px) 92vw, (max-width: 1490px) 60vw, 900px" />
+      <figcaption>Team INNOBYTE receives 3rd Runner-Up.</figcaption>
+    </figure>
+    <figure>
+      <RisfiPhoto name="team-innobyte" alt="Team INNOBYTE and fellow participants at the hackathon" sizes="(max-width: 740px) 45vw, (max-width: 1490px) 30vw, 450px" />
+      <figcaption>Team INNOBYTE with fellow participants.</figcaption>
+    </figure>
+    <figure>
+      <RisfiPhoto name="award-presentation" alt="Participants receiving awards during the PUP RISFI hackathon ceremony" sizes="(max-width: 740px) 45vw, (max-width: 1490px) 30vw, 450px" />
+      <figcaption>The hackathon awarding ceremony.</figcaption>
+    </figure>
+  </div>
+  <p class="risfi-photo-credit">Event photos provided by RISFI.</p>
+  <RisfiPress />
+</section>

@@ -6,10 +6,10 @@ export const projects = [
     kind: "featured",
     label: "Mobile service matching",
     year: "2026",
-    status: "Lead Developer & Project Lead",
-    summary: "A React Native service-matching platform connecting residents with nearby providers. I took primary responsibility for technical development while leading a five-member team.",
+    status: "Research sole developer · Hackathon team lead and product manager",
+    summary: "A React Native service-matching platform connecting residents with nearby providers. I was the sole developer of the Research app. I later forked it for the hackathon, where I led the team, managed the product, and developed the AI workflow.",
     context: "Finding trustworthy local help often depends on referrals, group chats and posts that the right nearby provider may never see.",
-    contribution: "My development responsibilities covered application functionality, frontend/backend integration, authentication, role-aware onboarding, provider profiles and service-matching workflows. I also researched AI-enabled requirement extraction and provider matching, and led our five-member team.",
+    contribution: "I developed the entire Research app, including authentication, onboarding, profiles and discovery. For the hackathon fork I led the team, managed the product, developed AI-assisted matching and designed the new home screen, which Dale Andrew Lee implemented.",
     outcome: "A working research application and a separate hackathon version, whose full application remains private. Team INNOBYTE earned 3rd Runner-Up at PUP RISFI 2026 and qualified for startup incubation.",
     stack: ["Expo","React Native","TypeScript","Supabase","PostgreSQL"],
     accent: "#62a8eb",
@@ -36,7 +36,6 @@ export const projects = [
     accent: "#d7f74a",
     image: "/images/solesource-thumbnail.jpg",
     imageAlt: "SoleSource storefront preview",
-    liveUrl: "https://solesource.jamescarlo.me/",
     repoUrl: "https://github.com/James-Rivera/solesource"
   },
   {
@@ -59,14 +58,14 @@ export const projects = [
     slug: "flowpress",
     number: "04",
     title: "FlowPress",
-    kind: "featured",
+    kind: "archive",
     label: "Print workflow",
     year: "2025—26",
-    status: "Upload workflow in use · Next.js",
+    status: "Past CJNET workflow · Next.js",
     summary: "A QR-first upload and print workflow built for the pace and constraints of a neighborhood computer shop.",
     context: "Customers used to move files through chat threads, USB drives and counter conversations. The handoff was slow, hard to track and easy to misunderstand during busy hours.",
-    contribution: "I worked on customer and staff interfaces, backend integration, deployment and debugging, then revised the workflow after observing staff feedback. The custom admin queue and captive-portal experiment were tested but not adopted.",
-    outcome: "The upload workflow is used at CJNET. The current source supports public and shop-local sending, while the case study records earlier adoption problems and deployment checks.",
+    contribution: "I worked on the upload interface, backend integration, deployment and debugging, then revised the file handoff after observing how staff used it.",
+    outcome: "Customers no longer use FlowPress at CJNET. Its source supports public and shop-local sending, and the case study documents the original workflow and what I learned from staff adoption.",
     stack: ["Next.js","React","TypeScript","MikroTik","Networking"],
     accent: "#356dff",
     repoUrl: "https://github.com/James-Rivera/flowpress-v2"
@@ -134,8 +133,7 @@ export const projects = [
     stack: ["PHP","MySQL","JavaScript","Product Design"],
     accent: "#ff706c",
     image: "/images/marketplace.jpg",
-    imageAlt: "Art2Cart marketplace interface",
-    liveUrl: "http://art2cart.shop/"
+    imageAlt: "Art2Cart marketplace interface"
   },
   {
     slug: "japan-tours",
