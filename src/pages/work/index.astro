@@ -3,34 +3,32 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import WorkIndex from '../../components/WorkIndex.jsx';
 import SiteNav from '../../components/SiteNav.astro';
 import { projects } from '../../data/projects.js';
-import { versions, selectedWork } from '../../data/portfolio.js';
+import { selectedWork } from '../../data/portfolio.js';
 import '../../styles/work-index.css';
 
-const [, hackathon] = versions;
-const workProjects = projects.flatMap(project => project.slug === 'konektado'
-  ? [project, ...versions.map(version => ({
-      ...project, slug: `konektado/${version.key}`, title: `KONEKTADO — ${version.name}`,
-      label: version.key === 'research' ? 'Capstone · Local service discovery' : 'Hackathon · Taglish to provider recommendations',
-      image: version.cover, imageAlt: version.alt
-    }))]
-  : [project]).map((project, index) => {
-  const featured = selectedWork.find(item => item.slug === project.slug);
-  const casePath = `/work/${project.slug}/`;
-  const external = casePath === hackathon.path;
-  return {
-    slug: project.slug,
-    number: String(index + 1).padStart(2, '0'),
-    title: project.slug === 'cjnet' ? 'CJNET Operations' : project.title,
-    label: project.slug === 'konektado' ? 'Community platform' : project.label,
-    year: project.year,
-    group: project.kind === 'featured' ? 'systems' : 'school',
-    href: external ? hackathon.destination : casePath,
-    external,
-    cover: featured?.image || project.image || null,
-    imageAlt: featured?.imageAlt || project.imageAlt || '',
-    accent: project.accent || '#1f5fef'
-  };
-});
+const workCovers: Record<string, string> = {
+  art2cart: '/images/marketplace-work.webp',
+  solesource: '/images/solesource-thumbnail-work.webp'
+};
+
+const workProjects = projects
+  .filter(project => project.slug !== 'konektado-landing')
+  .map((project, index) => {
+    const featured = selectedWork.find(item => item.slug === project.slug);
+    const casePath = `/work/${project.slug}/`;
+    return {
+      slug: project.slug,
+      number: String(index + 1).padStart(2, '0'),
+      title: project.slug === 'cjnet' ? 'CJNET Operations' : project.title,
+      label: project.slug === 'konektado' ? 'Research capstone · RISFI hackathon fork' : project.label,
+      year: project.year,
+      group: project.kind === 'featured' ? 'systems' : 'school',
+      href: casePath,
+      cover: workCovers[project.slug] || featured?.image || project.image || null,
+      imageAlt: featured?.imageAlt || project.imageAlt || '',
+      accent: project.accent || '#1f5fef'
+    };
+  });
 ---
 <BaseLayout title="Selected works — James Carlo Rivera" description="Web and mobile development by James Carlo Rivera: KONEKTADO, SoleSource, PhotoDesk, FlowPress, Avera Homelab and an archive of earlier work." rail={false}>
   <div class="work-page">

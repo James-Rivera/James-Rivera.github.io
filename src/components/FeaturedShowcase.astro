@@ -16,15 +16,13 @@ const featuredProjects = [
     key: hackathon.key,
     title: 'KONEKTADO — Hackathon',
     description: 'We forked the capstone, adding AI to turn a Taglish request into nearby provider recommendations.',
-    result: hackathon.award,
-    href: hackathon.destination,
+    result: 'Hackathon fork · Taglish matching',
+    href: hackathon.path,
   },
-  ...selectedWork.filter(project => ['photodesk', 'flowpress'].includes(project.slug)).map(project => ({
+  ...selectedWork.filter(project => project.slug === 'photodesk').map(project => ({
     key: project.slug,
     title: project.title,
-    description: project.slug === 'flowpress'
-      ? 'Customers scan a QR code and send files straight to customer folders on the shop PC.'
-      : project.summary,
+    description: project.summary,
     result: project.proof,
     href: `/work/${project.slug}/`,
     project,
@@ -40,7 +38,6 @@ const featuredProjects = [
   <div class="featured-track" data-featured-track>
     <div class="featured-deck" data-featured-deck aria-label="Featured project previews">
       {featuredProjects.map(entry => {
-        const external = entry.key === 'hackathon';
         return (
           <article class:list={['featured-chapter', `featured-chapter--${entry.key}`]} aria-labelledby={`featured-${entry.key}-title`}>
             <div class="featured-stage">
@@ -49,15 +46,16 @@ const featuredProjects = [
                 <p class="featured-description">{entry.description}</p>
                 <p class="editorial-label featured-result">{entry.result}</p>
                 <div class="featured-links">
-                  <a href={entry.href} class="editorial-link" aria-label={external ? 'Visit konektado.app' : `Read case study for ${entry.title}`}>
-                    {external ? 'Visit konektado.app ↗' : 'Read case study ↗'}
+                  <a href={entry.href} class="editorial-link" aria-label={`Read case study for ${entry.title}`}>
+                    Read case study ↗
                   </a>
+                  {entry.key === 'research' && <a class="editorial-link" href={hackathon.path}>Hackathon case study ↗</a>}
                 </div>
               </div>
               <a
                 href={entry.href}
                 class="featured-preview"
-                aria-label={external ? 'Open the KONEKTADO Hackathon showcase' : `View case study for ${entry.title}`}
+                aria-label={`View case study for ${entry.title}`}
               >
                 <div class:list={['featured-visual', `featured-visual--${entry.key}`]}>
                   {entry.key === 'research' ? (
@@ -70,7 +68,7 @@ const featuredProjects = [
                       ].map(({ screen, label }) => (
                         <div class:list={['hackathon-device', `hackathon-device--${screen}`]}>
                           <div class="hackathon-device-screen">
-                            <img src={`/images/konektado-story/${screen}.png`} alt={label} width="1080" height="2094" loading="lazy" decoding="async" />
+                            <img src={`/images/konektado-story/${screen}-preview.webp`} alt={label} width="720" height="1396" loading="lazy" decoding="async" />
                           </div>
                           <img class="hackathon-device-frame" src="/images/konektado-story/iphone-16-pro.png" alt="" width="450" height="920" loading="lazy" decoding="async" />
                         </div>

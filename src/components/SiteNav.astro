@@ -3,7 +3,7 @@ interface Props { current?: 'work' | 'gallery'; overlay?: boolean; }
 const { current, overlay = false } = Astro.props;
 ---
 <nav class:list={['site-nav', current && 'site-nav--centered', overlay && 'site-nav--overlay']} aria-label="Primary navigation">
-  <a class="mono-brand" href="/" aria-label="James Carlo Rivera — home"><img src="/images/Logo Cleaned - White.png" alt="" data-logo /><span>James Carlo Rivera</span></a>
+  <a class="mono-brand" href="/" aria-label="James Carlo Rivera — home"><img src="/images/site-mark-64.webp" alt="" data-logo /><span>James Carlo Rivera</span></a>
   <span class="site-nav-links">
     <a href="/work/" class:list={[current === 'work' && 'active']} aria-current={current === 'work' ? 'page' : undefined}>Work</a>
     <a href="/gallery/" class:list={[current === 'gallery' && 'active']} aria-current={current === 'gallery' ? 'page' : undefined}>Gallery</a>

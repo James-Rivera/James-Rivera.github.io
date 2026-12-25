@@ -265,15 +265,7 @@
     line-height: 1.05
 }
 
-.work-preview-box[data-active="flowpress"] [data-slug="flowpress"],
-.work-preview-box[data-active="konektado"] [data-slug="konektado"],
-.work-preview-box[data-active="cjnet"] [data-slug="cjnet"],
-.work-preview-box[data-active="homelab"] [data-slug="homelab"],
-.work-preview-box[data-active="solesource"] [data-slug="solesource"],
-.work-preview-box[data-active="league-champion-explorer"] [data-slug="league-champion-explorer"],
-.work-preview-box[data-active="art2cart"] [data-slug="art2cart"],
-.work-preview-box[data-active="japan-tours"] [data-slug="japan-tours"],
-.work-preview-box[data-active="ps5-landing-page"] [data-slug="ps5-landing-page"] {
+.work-preview-layer.is-active {
     opacity: 1
 }
 

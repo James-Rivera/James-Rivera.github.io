@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteNav from '../../components/SiteNav.astro';
+import ReadingGuide from '../../components/ReadingGuide.astro';
+import { getProject } from '../../data/projects.js';
+import '../../styles/solesource.css';
+
+const project = getProject('solesource')!;
+const sections = [
+  { id: 'what-i-built', label: 'What I built', short: 'What I built' },
+  { id: 'checkout', label: 'Checkout decision', short: 'Checkout' },
+  { id: 'reporting', label: 'Power BI reporting', short: 'Power BI' },
+  { id: 'evidence', label: 'Evidence', short: 'Evidence' },
+];
+const checkoutSteps = [
+  ['Apply voucher', 'PHP previews and redeems the code.'],
+  ['Save discount', 'MySQL records the amount on the order.'],
+  ['Show on receipt', 'The receipt and admin view read the saved amount.'],
+];
+const reportingSteps = [
+  ['Extract', 'Store data from MySQL'],
+  ['Transform', 'Prepare data for analysis'],
+  ['Model and report', 'Organize and visualize it in Power BI'],
+];
+---
+
+<BaseLayout
+  title="SoleSource — Checkout, vouchers and reporting · James Carlo Rivera"
+  description="How I connected a sneaker storefront, PHP checkout, MySQL order records and Power BI reporting."
+  image="/images/solesource-home.webp"
+  rail={false}
+>
+  <article class="sole-story" id="top" data-reading-story>
+    <SiteNav current="work" />
+    <header class="sole-header">
+      <a class="sole-back" href="/work/">← All work</a>
+      <h1>SoleSource</h1>
+      <p class="sole-intro">I connected a sneaker storefront, a PHP cart, and MySQL order records so customers could browse, apply a voucher, and complete checkout. The project also includes Power BI reporting for store data.</p>
+      <p class="sole-meta">Full-stack developer <span aria-hidden="true">·</span> 2025–2026 <span aria-hidden="true">·</span> PHP, MySQL, JavaScript</p>
+      <div class="sole-actions">
+        <a class="sole-demo" href="#storefront">View storefront <span aria-hidden="true">↓</span></a>
+        <a class="sole-source" href={project.repoUrl}>Source code <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <ReadingGuide sections={sections}>
+      <figure class="sole-storefront" id="storefront">
+        <img src="/images/solesource-home.webp" alt="SoleSource sneaker storefront with product search, brand navigation and a featured Adidas Gazelle" width="1440" height="768" decoding="async" />
+        <figcaption>SoleSource storefront with search and featured products.</figcaption>
+      </figure>
+    </ReadingGuide>
+    <div class="sole-reading">
+      <section id="what-i-built" aria-labelledby="what-i-built-title">
+        <h2 id="what-i-built-title">What I built</h2>
+        <p data-scroll-copy>I connected the catalog and search to product records in MySQL. PHP sessions kept track of cart items and quantities as customers moved through checkout.</p>
+        <p data-scroll-copy>Checkout saved the order in MySQL so customers and store admins could review it later.</p>
+      </section>
+
+      <section id="checkout" aria-labelledby="checkout-title">
+        <h2 id="checkout-title">One discount from checkout to receipt</h2>
+        <p data-scroll-copy>A voucher changes what the customer pays and what the store records. I saved the code and applied discount on the order so checkout, receipts, and admin views show the same amount.</p>
+        <ol class="sole-checkout" aria-label="Voucher workflow">
+          {checkoutSteps.map(([label, description], index) => (
+            <li data-reading-reveal>
+              <span class="sole-step-number" aria-hidden="true">{index + 1}</span>
+              <div class="sole-step-copy"><strong>{label}</strong><p>{description}</p></div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="reporting" aria-labelledby="reporting-title">
+        <h2 id="reporting-title">Power BI reporting</h2>
+        <p data-scroll-copy>I used MySQL data to report on store activity in Power BI. The workflow extracts and transforms operational data, then models it for reporting.</p>
+        <ol class="sole-pipeline" aria-label="MySQL to Power BI reporting workflow">
+          {reportingSteps.map(([title, description]) => <li><strong>{title}</strong><span>{description}</span></li>)}
+        </ol>
+      </section>
+
+      <section id="evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Implementation and testing</h2>
+        <p data-scroll-copy>The repository documents the voucher endpoints, the fields that preserve the discount, and manual QA for catalog filters, cart and checkout, and the mobile layout.</p>
+        <ul class="sole-evidence-links">
+          <li><a href={`${project.repoUrl}/blob/HEAD/docs/voucher-api.md`}>Voucher API documentation <span aria-hidden="true">↗</span></a></li>
+          <li><a href={project.repoUrl}>Repository and QA checklist <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="sole-footer">
+      <a href="/work/">← All work</a>
+      <a href="#top">Back to top ↑</a>
+      <a href="/work/photodesk/">Next: PhotoDesk →</a>
+    </footer>
+  </article>
+</BaseLayout>

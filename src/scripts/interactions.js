@@ -254,18 +254,25 @@ export function initCursorAndClock() {
     let y = innerHeight / 2;
     let targetX = x;
     let targetY = y;
-    addEventListener('pointermove', (event) => {
-      targetX = event.clientX;
-      targetY = event.clientY;
-      cursor.style.opacity = '1';
-    }, { passive: true });
+    let frame = 0;
     const loop = () => {
       x += (targetX - x) * 0.2;
       y += (targetY - y) * 0.2;
+      const settled = Math.hypot(targetX - x, targetY - y) < 0.25;
+      if (settled) {
+        x = targetX;
+        y = targetY;
+      }
       cursor.style.transform = `translate3d(${x}px,${y}px,0)`;
-      requestAnimationFrame(loop);
+      frame = settled ? 0 : requestAnimationFrame(loop);
     };
-    requestAnimationFrame(loop);
+    addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      cursor.style.opacity = '1';
+      if (!frame) frame = requestAnimationFrame(loop);
+    }, { passive: true });
     document.querySelectorAll('a,button,[data-cursor]').forEach((element) => {
       element.addEventListener('mouseenter', () => cursor.classList.add('is-hovering'));
       element.addEventListener('mouseleave', () => cursor.classList.remove('is-hovering'));

@@ -3,14 +3,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CasePipeline from '../../components/CasePipeline.astro';
 import ScreenGallery from '../../components/ScreenGallery.astro';
 import SiteNav from '../../components/SiteNav.astro';
+import ReadingGuide from '../../components/ReadingGuide.astro';
 import KonektadoCase from '../../components/KonektadoCase.astro';
 import { projects } from '../../data/projects.js';
 import { selectedWork } from '../../data/portfolio.js';
 import ProjectEvidence from '../../components/ProjectEvidence.astro';
 import { getCaseDetail } from '../../data/cases.js';
+import '../../styles/guided-case.css';
 
 export function getStaticPaths() {
-  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+  return projects.filter(project => project.slug !== 'solesource').map((project) => ({ params: { slug: project.slug }, props: { project } }));
 }
 
 const { project } = Astro.props;
@@ -18,37 +20,79 @@ const detail = getCaseDetail(project);
 const featured = selectedWork.find(item => item.slug === project.slug);
 const currentIndex = projects.findIndex((item) => item.slug === project.slug);
 const nextProject = projects[(currentIndex + 1) % projects.length];
+const guided = project.kind !== 'featured' || ['photodesk', 'homelab'].includes(project.slug);
+const caseLinks = featured || guided;
+const preview = { id: 'project-preview', label: 'Project preview', short: 'Project preview' };
+const photoDeskLabels: Record<string, string> = {
+  'The manual workflow': 'Manual workflow',
+  'What I worked on': 'My work',
+  'Application functionality': 'Features',
+  'Technical architecture': 'Architecture',
+  'Testing and operational boundaries': 'Testing',
+  'Outcome and lessons': 'Outcome',
+};
+const sectionLinks = detail.sections.map(({ title }: { title: string }) => {
+  const label = project.slug === 'photodesk' ? photoDeskLabels[title] ?? title : title;
+  return {
+    id: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    label,
+    short: label,
+  };
+});
 ---
 
 <BaseLayout title={`${featured?.caseTitle ?? project.title} — James Carlo Rivera`} description={detail.summary || project.summary} image={project.image} rail={false} defaultTheme={project.theme === 'konektado' ? 'light' : 'dark'}>
-  {project.theme === 'konektado' ? <KonektadoCase /> : <article class="case-study" style={`--project-accent:${project.accent}`}>
+  {project.theme === 'konektado' ? <KonektadoCase /> : <article class:list={['case-study', guided && 'guided-case']} data-reading-story={guided || undefined} style={`--project-accent:${project.accent}`}>
     <SiteNav current="work" />
 
     <header class:list={['case-hero', featured && 'case-hero--featured']} data-screen-label={project.title}>
-      <p class="case-eyebrow" data-rise>({project.number}) — {detail.eyebrow}</p>
-      <h1 data-rise>{featured?.caseTitle ?? project.title}</h1>
-      <p class="case-summary" data-rise>{featured?.opening ?? detail.summary ?? project.summary}</p>
-      <div class="case-fact-row" data-rise>
+      <p class="case-eyebrow" data-rise={guided ? undefined : true}>({project.number}) — {detail.eyebrow}</p>
+      <h1 data-rise={guided ? undefined : true}>{featured?.caseTitle ?? project.title}</h1>
+      <p class="case-summary" data-rise={guided ? undefined : true}>{featured?.opening ?? detail.summary ?? project.summary}</p>
+      <div class="case-fact-row" data-rise={guided ? undefined : true}>
         {detail.facts.map(([label,value]: [string,string]) => <div><strong>{value}</strong><span>{label}</span></div>)}
       </div>
+      {caseLinks && <nav class="case-quick-links" aria-label="Project links">
+        {project.liveUrl && <a href={project.liveUrl}>Live project ↗</a>}
+        {project.repoUrl && <a href={project.repoUrl}>Source code ↗</a>}
+        {project.slug === 'konektado-landing' && <a href="/work/konektado/hackathon/">Hackathon case study ↗</a>}
+      </nav>}
     </header>
 
+    {guided && <ReadingGuide sections={[preview, ...sectionLinks]} />}
+    <div id={guided ? preview.id : undefined} class:list={[guided && 'guided-case-preview']}>
     {featured ? <div class="case-project-evidence">
       <ProjectEvidence project={featured} />
       {featured.slug === 'photodesk' && <figure class="crop-evidence">
-        <img src="/images/photodesk-crop.webp" alt="PhotoDesk crop controls showing the sample portrait in a square output frame" loading="lazy" decoding="async" />
+        <img src="/images/photodesk-crop.webp" srcset="/images/photodesk-crop-720.webp 720w, /images/photodesk-crop.webp 898w" sizes="(max-width: 848px) 92vw, 780px" width="898" height="512" alt="PhotoDesk crop controls showing the sample portrait in a square output frame" loading="lazy" decoding="async" />
         <figcaption>Adjust the crop for the selected preset before exporting the A4 sheet.</figcaption>
       </figure>}
-    </div> : <div class="case-cover" data-tile>
-      {project.image ? <img src={project.image} alt={project.imageAlt || `${project.title} project preview`} /> : <div class="case-cover-art"><span>{project.number}</span><strong>{project.title}</strong><i></i><i></i><i></i></div>}
+    </div> : <div class="case-cover" data-tile={guided ? undefined : true}>
+      {project.image ? <img
+        src={project.image}
+        srcset={project.slug === 'art2cart' ? '/images/marketplace-work.webp 960w, /images/marketplace-case-1200.webp 1200w, /images/marketplace.jpg 1904w' : undefined}
+        sizes={project.slug === 'art2cart' ? '(max-width: 1224px) 92vw, 1120px' : undefined}
+        alt={project.imageAlt || `${project.title} project preview`}
+        decoding="async"
+      /> : <div class="case-cover-art"><span>{project.number}</span><strong>{project.title}</strong><i></i><i></i><i></i></div>}
       <p>{project.title} — project cover</p>
     </div>}
+    </div>
 
     <div class="case-sections">
-      {detail.sections.map((section: any, index: number) => <section data-rise data-screen-label={section.title}>
-        <header><p>({String(index + 2).padStart(2,'0')}) — {section.title}</p></header>
-        {section.lead && <h2>{section.lead}</h2>}
-        {section.body && <p class="case-body-copy">{section.body}</p>}
+      {detail.sections.map((section: any, index: number) => <section
+        id={guided ? sectionLinks[index].id : undefined}
+        aria-labelledby={guided ? `${sectionLinks[index].id}-title` : undefined}
+        data-rise={guided ? undefined : true}
+        data-screen-label={section.title}
+      >
+        {guided
+          ? <h2 id={`${sectionLinks[index].id}-title`}>{section.title}</h2>
+          : <header><p>({String(index + 2).padStart(2,'0')}) — {section.title}</p></header>}
+        {section.lead && (guided
+          ? <p class="case-body-copy" data-scroll-copy>{section.lead}</p>
+          : <h2>{section.lead}</h2>)}
+        {section.body && <p class="case-body-copy" data-scroll-copy={guided || undefined}>{section.body}</p>}
         {section.kind === 'video' && <figure class="case-video" data-case-video-player data-tile>
           <video playsinline preload="metadata" poster={section.poster} data-case-video data-start-at={section.startAt || 0} aria-label={`${project.title} demo video`}>
             <source src={section.src} type="video/mp4" />
@@ -68,7 +112,7 @@ const nextProject = projects[(currentIndex + 1) % projects.length];
         </div>}
         {section.kind === 'pipeline' && <CasePipeline versions={section.versions} />}
         {section.kind === 'screens' && <ScreenGallery screens={section.screens} project={project.title} />}
-        {section.items && <div class="case-item-grid">{section.items.map(([title,copy]: [string,string]) => <article><strong>{title}</strong><p>{copy}</p></article>)}</div>}
+        {section.items && <div class="case-item-grid">{section.items.map(([title,copy]: [string,string]) => <article><strong>{title}</strong><p data-scroll-copy={guided || undefined}>{copy}</p></article>)}</div>}
       </section>)}
     </div>
 

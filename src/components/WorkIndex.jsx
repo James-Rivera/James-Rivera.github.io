@@ -82,19 +82,84 @@ export default function WorkIndex({ projects }) {
   }, [paletteOpen, results, active]);
 
   useEffect(() => {
-    if (view !== 'list' || matchMedia('(hover: none)').matches) return;
+    if (view !== 'list') return;
     const box = previewRef.current;
-    const cursor = document.querySelector('[data-cursor-dot]');
     if (!box) return;
-    let x = 0, y = 0, tx = 0, ty = 0, frame = 0, on = false;
-    const move = (event) => { tx = event.clientX; ty = event.clientY; if (!on) { x = tx; y = ty; } };
-    const tick = () => { x += (tx - x) * .14; y += (ty - y) * .14; const tilt = Math.max(-7, Math.min(7, (tx - x) * .14)); box.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) rotate(${tilt}deg) scale(${on ? 1 : .9})`; frame = requestAnimationFrame(tick); };
+
+    const cursor = document.querySelector('[data-cursor-dot]');
+    const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
     const rows = [...document.querySelectorAll('[data-work-row]')];
-    const enter = (event) => { on = true; box.dataset.active = event.currentTarget.dataset.slug; box.style.opacity = '1'; cursor?.classList.add('is-previewing'); };
-    const leave = () => { on = false; box.style.opacity = '0'; cursor?.classList.remove('is-previewing'); };
-    rows.forEach((row) => { row.addEventListener('pointerenter', enter); row.addEventListener('pointerleave', leave); });
-    addEventListener('mousemove', move, { passive: true }); frame = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(frame); removeEventListener('mousemove', move); cursor?.classList.remove('is-previewing'); rows.forEach((row) => { row.removeEventListener('pointerenter', enter); row.removeEventListener('pointerleave', leave); }); };
+    const layers = new Map([...box.children].map(layer => [layer.dataset.slug, layer]));
+    let activeLayer;
+    let showing = false;
+    let frame = 0;
+    let x = 0, y = 0, targetX = 0, targetY = 0;
+
+    const paint = (tilt, scale) => {
+      box.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%) rotate(${tilt}deg) scale(${scale})`;
+    };
+    const tick = () => {
+      frame = 0;
+      x += (targetX - x) * .14;
+      y += (targetY - y) * .14;
+      if (Math.hypot(targetX - x, targetY - y) <= .25) {
+        x = targetX;
+        y = targetY;
+        paint(0, 1);
+        return;
+      }
+      const tilt = Math.max(-7, Math.min(7, (targetX - x) * .14));
+      paint(tilt, 1);
+      frame = requestAnimationFrame(tick);
+    };
+    const move = event => {
+      if (!showing || event.pointerType === 'touch') return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!frame && (x !== targetX || y !== targetY)) frame = requestAnimationFrame(tick);
+    };
+    const enter = event => {
+      if (!motion.matches || event.pointerType === 'touch') return;
+      const layer = layers.get(event.currentTarget.dataset.slug);
+      if (!layer) return;
+      const image = layer.querySelector('img[data-src]');
+      if (image && !image.hasAttribute('src')) image.src = image.dataset.src;
+      activeLayer?.classList.remove('is-active');
+      layer.classList.add('is-active');
+      activeLayer = layer;
+      x = targetX = event.clientX;
+      y = targetY = event.clientY;
+      paint(0, 1);
+      showing = true;
+      box.style.opacity = '1';
+      cursor?.classList.add('is-previewing');
+    };
+    const leave = () => {
+      if (!showing) return;
+      showing = false;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      paint(0, .9);
+      box.style.opacity = '0';
+      cursor?.classList.remove('is-previewing');
+    };
+
+    rows.forEach(row => {
+      row.addEventListener('pointerenter', enter);
+      row.addEventListener('pointerleave', leave);
+    });
+    addEventListener('pointermove', move, { passive: true });
+    motion.addEventListener('change', leave);
+    return () => {
+      leave();
+      activeLayer?.classList.remove('is-active');
+      removeEventListener('pointermove', move);
+      motion.removeEventListener('change', leave);
+      rows.forEach(row => {
+        row.removeEventListener('pointerenter', enter);
+        row.removeEventListener('pointerleave', leave);
+      });
+    };
   }, [view, filter]);
 
   const runResult = (entry) => { entry.run(); setPaletteOpen(false); };
@@ -109,9 +174,9 @@ export default function WorkIndex({ projects }) {
     </div>
     {view === 'list' ? <div className="work-list">
       {visible.map((project, index) => <a href={project.href} target={project.external ? '_blank' : undefined} rel={project.external ? 'noreferrer' : undefined} className="work-row" data-work-row data-slug={project.slug} style={{ animationDelay: `${index * 40}ms` }} key={project.slug}><span>{project.number}</span><strong>{project.title}</strong><span>{project.label}</span><span>{project.year} {project.external ? '↗' : '→'}</span></a>)}
-      <div className="work-preview-box" ref={previewRef} aria-hidden="true">{visible.map((project) => <div className={`work-preview-layer ${project.cover ? 'has-cover' : 'is-fallback'}`} data-slug={project.slug} style={{ '--preview-accent': project.accent }} key={project.slug}>{project.cover ? <img src={project.cover} alt="" /> : <><i></i><i></i><span>Selected work</span><strong>{project.title}</strong></>}</div>)}</div>
+      <div className="work-preview-box" ref={previewRef} aria-hidden="true">{visible.map((project) => <div className={`work-preview-layer ${project.cover ? 'has-cover' : 'is-fallback'}`} data-slug={project.slug} style={{ '--preview-accent': project.accent }} key={project.slug}>{project.cover ? <img data-src={project.cover} alt="" decoding="async" /> : <><i></i><i></i><span>Selected work</span><strong>{project.title}</strong></>}</div>)}</div>
     </div> : <div className="work-grid">
-      {visible.map((project, index) => { const beat = beats[index % 4]; return <a href={project.href} target={project.external ? '_blank' : undefined} rel={project.external ? 'noreferrer' : undefined} className="work-card" data-work-card style={{ gridColumn: beat[0], marginTop: beat[2], animationDelay: `${index * 40}ms` }} key={project.slug}><div className="work-cover" style={{ aspectRatio: beat[1] }}>{project.cover && <img src={project.cover} alt={project.imageAlt || ''} />}</div><div><strong>{project.title}</strong><span>{project.year}</span></div><p>{project.label}</p></a>; })}
+      {visible.map((project, index) => { const beat = beats[index % 4]; return <a href={project.href} target={project.external ? '_blank' : undefined} rel={project.external ? 'noreferrer' : undefined} className="work-card" data-work-card style={{ gridColumn: beat[0], marginTop: beat[2], animationDelay: `${index * 40}ms` }} key={project.slug}><div className="work-cover" style={{ aspectRatio: beat[1] }}>{project.cover && <img src={project.cover} alt={project.imageAlt || ''} loading="lazy" decoding="async" />}</div><div><strong>{project.title}</strong><span>{project.year}</span></div><p>{project.label}</p></a>; })}
     </div>}
     <footer className="work-footer"><a href="/">← Index</a><button type="button" onClick={() => { setPaletteOpen(true); setQuery(''); setActive(0); }}>Press / to search</button><a href="https://github.com/James-Rivera" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
     {paletteOpen && <div className="palette-overlay" onMouseDown={() => setPaletteOpen(false)}><div className="palette" ref={paletteRef} role="dialog" aria-modal="true" aria-label="Command palette" onMouseDown={(event) => event.stopPropagation()}><div className="palette-search"><span>›</span><input ref={inputRef} value={query} onChange={(event) => { setQuery(event.target.value); setActive(0); }} placeholder="Search projects, filters, pages…" aria-label="Search projects and pages" /><span>Esc</span></div><div className="palette-results">{results.map((entry, index) => <button type="button" className={active === index ? 'is-active' : ''} onMouseEnter={() => setActive(index)} onClick={() => runResult(entry)} key={`${entry.label}-${index}`}><i></i><span>{entry.label}</span><span>{entry.hint}</span></button>)}</div><div className="palette-help"><span>↑↓ Move</span><span>↵ Open</span><span>{String(results.length).padStart(2, '0')} results</span></div></div></div>}

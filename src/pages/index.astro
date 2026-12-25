@@ -2,27 +2,25 @@
 import AskPanel from '../components/AskPanel.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EditorialHero from '../components/EditorialHero.astro';
+import HeroProjectHandoff from '../components/HeroProjectHandoff.astro';
 import Education from '../components/Education.astro';
 import Experience from '../components/Experience.astro';
-import HeroProjectHandoff from '../components/HeroProjectHandoff.astro';
+import RisfiAchievement from '../components/RisfiAchievement.astro';
+import PortfolioContact from '../components/PortfolioContact.astro';
 import ProjectShowcase from '../components/ProjectShowcase.astro';
-import SectionHeading from '../components/SectionHeading.astro';
 import StackShowcase from '../components/StackShowcase.astro';
 import Statement from '../components/Statement.astro';
+import '../styles/home-refresh.css';
 ---
-<BaseLayout title="James Carlo Rivera — Web and mobile apps">
+<BaseLayout title="James Carlo Rivera — Software development and IT">
   <EditorialHero />
   <ProjectShowcase />
   <HeroProjectHandoff />
+  <RisfiAchievement />
   <Experience />
   <Education />
   <StackShowcase />
   <Statement />
-  <footer class="contact" id="contact" data-screen-label="Contact">
-    <SectionHeading number="07" title="Contact" />
-    <a class="contact-title" href="mailto:jamescarlorivera52@gmail.com">Let’s build<br />something↗</a>
-    <div class="contact-meta"><div><span>Where</span><strong>Batangas, Philippines</strong></div><div><span>Open to</span><strong>Software Engineering &amp; IT Internships</strong></div><div><span>Reach me</span><a href="mailto:jamescarlorivera52@gmail.com">Email ↗</a><a href="mailto:jamescarlorivera52@gmail.com?subject=Resume%20request">Request resume ↗</a><a href="https://github.com/James-Rivera" target="_blank" rel="noreferrer">GitHub ↗</a></div></div>
-    <div class="contact-bottom"><span>© {new Date().getFullYear()} James Carlo Rivera</span><span data-clock>Asia/Manila</span><a href="#top">Back to top ↑</a></div>
-  </footer>
+  <PortfolioContact />
   <AskPanel />
 </BaseLayout>

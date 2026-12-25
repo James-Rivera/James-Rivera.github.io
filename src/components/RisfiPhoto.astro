@@ -1,0 +1,14 @@
+---
+interface Props {
+  name: string;
+  alt: string;
+  sizes: string;
+}
+
+const { name, alt, sizes } = Astro.props;
+const base = `/images/konektado-story/${name}`;
+const srcset = [720, 1080, 1440].map(width => `${base}-${width}.webp ${width}w`);
+srcset.push(`${base}.webp 1920w`);
+---
+
+<img src={`${base}.webp`} srcset={srcset.join(', ')} {sizes} {alt} width="1920" height="1440" loading="lazy" decoding="async" />
